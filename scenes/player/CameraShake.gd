@@ -1,0 +1,76 @@
+class_name CameraShake
+extends Camera2D
+
+@export_range(0.5, 20.0, 0.1) var dash_smoothing_speed := 2.0
+@export_range(1.0, 3.0, 0.05) var mobile_world_zoom := 1.5
+
+var last_shake_strength := 0.0
+var _shake_strength := 0.0
+var _shake_duration := 0.0
+var _shake_time_remaining := 0.0
+var _normal_smoothing_speed := 8.0
+var _dash_lag_active := false
+
+
+func _ready() -> void:
+	_normal_smoothing_speed = position_smoothing_speed
+	var viewport := get_viewport()
+	if not viewport.size_changed.is_connected(refresh_world_zoom):
+		viewport.size_changed.connect(refresh_world_zoom)
+	refresh_world_zoom()
+
+
+func refresh_world_zoom() -> void:
+	var viewport := get_viewport()
+	var frame_size := get_viewport_rect().size
+	if viewport is Window:
+		frame_size = Vector2((viewport as Window).size)
+	zoom = get_world_zoom_for_size(frame_size)
+
+
+func get_world_zoom_for_size(frame_size: Vector2) -> Vector2:
+	var scale_factor := mobile_world_zoom if GameResolutionScaler.is_portrait_size(Vector2i(frame_size)) else 1.0
+	return Vector2.ONE * scale_factor
+
+
+func _process(delta: float) -> void:
+	if _shake_time_remaining <= 0.0:
+		offset = Vector2.ZERO
+		_shake_strength = 0.0
+		_shake_duration = 0.0
+		return
+
+	_shake_time_remaining = maxf(_shake_time_remaining - delta, 0.0)
+	var elapsed := _shake_duration - _shake_time_remaining
+	var falloff := _shake_time_remaining / maxf(_shake_duration, 0.001)
+	offset = Vector2(
+		sin(elapsed * 91.0),
+		cos(elapsed * 73.0)
+	) * _shake_strength * falloff
+	if _shake_time_remaining <= 0.0:
+		offset = Vector2.ZERO
+		_shake_strength = 0.0
+		_shake_duration = 0.0
+
+
+func shake(strength: float, duration: float) -> void:
+	if strength <= 0.0 or duration <= 0.0:
+		return
+
+	last_shake_strength = strength
+	_shake_strength = maxf(_shake_strength, strength)
+	_shake_duration = maxf(_shake_duration, duration)
+	_shake_time_remaining = maxf(_shake_time_remaining, duration)
+
+
+func is_shaking() -> bool:
+	return _shake_time_remaining > 0.0
+
+
+func set_dash_lag(active: bool) -> void:
+	_dash_lag_active = active
+	position_smoothing_speed = dash_smoothing_speed if active else _normal_smoothing_speed
+
+
+func is_dash_lag_active() -> bool:
+	return _dash_lag_active

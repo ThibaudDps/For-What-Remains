@@ -1,0 +1,24 @@
+[gd_resource type="TileSet" format=3 uid="uid://chmd4urpxxpy5"]
+
+[ext_resource type="Texture2D" uid="uid://dhd40fwe2j1ha" path="res://assets/tilesets/crypt_ruins/crypt_ruins_atlas.png" id="1_atlas"]
+
+[sub_resource type="TileSetAtlasSource" id="CryptRuinsAtlas"]
+texture = ExtResource("1_atlas")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+
+[resource]
+terrain_set_0/mode = 0
+terrain_set_0/terrain_0/name = "Terrain 0"
+terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
+sources/0 = SubResource("CryptRuinsAtlas")

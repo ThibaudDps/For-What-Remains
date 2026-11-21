@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WorldRegionDefinition" load_steps=2 format=3 uid="uid://cdu0nwh42k22u"]
+
+[ext_resource type="Script" uid="uid://dwb6ftm6y0fog" path="res://scripts/world/WorldRegionDefinition.gd" id="1_region"]
+
+[resource]
+script = ExtResource("1_region")
+region_id = &"crypt_ruins"
+display_name = "RUINES DE LA CRYPTE"
+zones_per_strate = 3
+base_seed = 2147
+seed_step = 9973
+zone_size = Vector2i(40, 24)

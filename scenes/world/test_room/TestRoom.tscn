@@ -1,0 +1,199 @@
+[gd_scene load_steps=26 format=3 uid="uid://bnav4ies64nur"]
+
+[ext_resource type="Script" uid="uid://bywgbodw2m72b" path="res://scenes/world/test_room/TestRoom.gd" id="0_room"]
+[ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemyBasic.tscn" id="2_enemy"]
+[ext_resource type="Script" uid="uid://ck2ctepmw20mv" path="res://scenes/enemies/EnemySpawner.gd" id="3_spawner"]
+[ext_resource type="PackedScene" uid="uid://bxxlg4c1bxbfs" path="res://scenes/pickups/MemoryPearlPickup.tscn" id="4_memory_pearl"]
+[ext_resource type="PackedScene" uid="uid://cafagmutgq8bm" path="res://scenes/ui/MemoryPearlIndicator.tscn" id="5_pearl_indicator"]
+[ext_resource type="PackedScene" uid="uid://cu356pmf8vrxd" path="res://scenes/ui/ArtifactInventoryPanel.tscn" id="7_artifact_inventory"]
+[ext_resource type="PackedScene" uid="uid://c5m3jllka3lpe" path="res://scenes/ui/ExitChoicePanel.tscn" id="9_exit_choice"]
+[ext_resource type="PackedScene" uid="uid://k6ndk547qa57" path="res://scenes/ui/ExpeditionHud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" uid="uid://cgpfrjvqrxch3" path="res://scenes/ui/PauseMenu.tscn" id="11_pause"]
+[ext_resource type="PackedScene" uid="uid://oaiunxj6i0kb" path="res://scenes/ui/ExploreChoicePanel.tscn" id="12_explore_choice"]
+[ext_resource type="PackedScene" uid="uid://cjmmxga2fe1wh" path="res://scenes/ui/ExpeditionLogPanel.tscn" id="13_log"]
+[ext_resource type="Script" uid="uid://dsjsynbuaj33f" path="res://scenes/world/test_room/ZonePlaceholderRenderer.gd" id="14_zone_renderer"]
+[ext_resource type="TileSet" uid="uid://chmd4urpxxpy5" path="res://resources/world/tilesets/CryptRuinsTileset.tres" id="15_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemyTank.tscn" id="16_tank"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemyRanged.tscn" id="17_ranged"]
+[ext_resource type="PackedScene" path="res://scenes/ui/VillageServicesPanel.tscn" id="18_village_services"]
+[ext_resource type="PackedScene" path="res://scenes/hub/VillageServiceStation.tscn" id="19_service_station"]
+[ext_resource type="PackedScene" path="res://scenes/ui/DeathPanel.tscn" id="20_death_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/TouchControls.tscn" id="21_touch_controls"]
+
+[sub_resource type="RectangleShape2D" id="Shape_horizontal"]
+size = Vector2(608, 32)
+
+[sub_resource type="RectangleShape2D" id="Shape_vertical"]
+size = Vector2(32, 320)
+
+[sub_resource type="RectangleShape2D" id="Shape_zone_top"]
+size = Vector2(32, 32)
+
+[sub_resource type="RectangleShape2D" id="Shape_zone_bottom"]
+size = Vector2(32, 32)
+
+[sub_resource type="RectangleShape2D" id="Shape_zone_left"]
+size = Vector2(32, 32)
+
+[sub_resource type="RectangleShape2D" id="Shape_zone_right"]
+size = Vector2(32, 32)
+
+[node name="TestRoom" type="Node2D"]
+script = ExtResource("0_room")
+
+[node name="DarkVoid" type="Polygon2D" parent="."]
+z_index = -20
+color = Color(0.035, 0.035, 0.045, 1)
+polygon = PackedVector2Array(-5000, -5000, 5000, -5000, 5000, 5000, -5000, 5000)
+
+[node name="Floor" type="Polygon2D" parent="."]
+z_index = -15
+color = Color(0.94, 0.94, 0.94, 1)
+polygon = PackedVector2Array(-272, -160, 272, -160, 272, 160, -272, 160)
+
+[node name="FloorAccent" type="Polygon2D" parent="."]
+z_index = -14
+color = Color(0.985, 0.985, 0.985, 1)
+polygon = PackedVector2Array(-224, -112, 224, -112, 224, 112, -224, 112)
+
+[node name="HubBoundary" type="StaticBody2D" parent="."]
+collision_mask = 2
+
+[node name="Top" type="CollisionShape2D" parent="HubBoundary"]
+position = Vector2(0, -176)
+shape = SubResource("Shape_horizontal")
+
+[node name="Bottom" type="CollisionShape2D" parent="HubBoundary"]
+position = Vector2(0, 176)
+shape = SubResource("Shape_horizontal")
+
+[node name="Left" type="CollisionShape2D" parent="HubBoundary"]
+position = Vector2(-288, 0)
+shape = SubResource("Shape_vertical")
+
+[node name="Right" type="CollisionShape2D" parent="HubBoundary"]
+position = Vector2(288, 0)
+shape = SubResource("Shape_vertical")
+
+[node name="HubBorderVisuals" type="Node2D" parent="."]
+
+[node name="Top" type="Polygon2D" parent="HubBorderVisuals"]
+color = Color(0.38, 0.38, 0.38, 1)
+polygon = PackedVector2Array(-304, -192, 304, -192, 304, -160, -304, -160)
+
+[node name="Bottom" type="Polygon2D" parent="HubBorderVisuals"]
+color = Color(0.38, 0.38, 0.38, 1)
+polygon = PackedVector2Array(-304, 160, 304, 160, 304, 192, -304, 192)
+
+[node name="Left" type="Polygon2D" parent="HubBorderVisuals"]
+color = Color(0.38, 0.38, 0.38, 1)
+polygon = PackedVector2Array(-304, -160, -272, -160, -272, 160, -304, 160)
+
+[node name="Right" type="Polygon2D" parent="HubBorderVisuals"]
+color = Color(0.38, 0.38, 0.38, 1)
+polygon = PackedVector2Array(272, -160, 304, -160, 304, 160, 272, 160)
+
+[node name="VillageStations" type="Node2D" parent="."]
+
+[node name="Reliquary" parent="VillageStations" instance=ExtResource("19_service_station")]
+position = Vector2(-144, -92)
+service_kind = 2
+display_name = "RELIQUAIRE"
+station_color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="Archivist" parent="VillageStations" instance=ExtResource("19_service_station")]
+position = Vector2(0, -92)
+
+[node name="Chest" parent="VillageStations" instance=ExtResource("19_service_station")]
+position = Vector2(144, -92)
+service_kind = 1
+display_name = "COFFRE"
+station_color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+move_speed = 274.0
+dash_speed = 614.0
+dash_duration = 0.2
+dash_cooldown = 2.0
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="HubSpawn" type="Marker2D" parent="Spawns"]
+
+[node name="ExpeditionZone" type="Node2D" parent="."]
+script = ExtResource("14_zone_renderer")
+enemy_scene = ExtResource("2_enemy")
+tank_enemy_scene = ExtResource("16_tank")
+ranged_enemy_scene = ExtResource("17_ranged")
+memory_pearl_scene = ExtResource("4_memory_pearl")
+
+[node name="GeneratedGround" type="TileMapLayer" parent="ExpeditionZone"]
+z_index = -10
+texture_filter = 1
+scale = Vector2(2, 2)
+tile_set = ExtResource("15_tileset")
+collision_enabled = false
+
+[node name="Boundary" type="StaticBody2D" parent="ExpeditionZone"]
+collision_mask = 2
+
+[node name="Top" type="CollisionShape2D" parent="ExpeditionZone/Boundary"]
+shape = SubResource("Shape_zone_top")
+disabled = true
+
+[node name="Bottom" type="CollisionShape2D" parent="ExpeditionZone/Boundary"]
+shape = SubResource("Shape_zone_bottom")
+disabled = true
+
+[node name="Left" type="CollisionShape2D" parent="ExpeditionZone/Boundary"]
+shape = SubResource("Shape_zone_left")
+disabled = true
+
+[node name="Right" type="CollisionShape2D" parent="ExpeditionZone/Boundary"]
+shape = SubResource("Shape_zone_right")
+disabled = true
+
+[node name="RuntimeObjects" type="Node2D" parent="ExpeditionZone"]
+
+[node name="MemoryPearlIndicator" parent="." instance=ExtResource("5_pearl_indicator")]
+
+[node name="ArtifactInventory" parent="." instance=ExtResource("7_artifact_inventory")]
+
+[node name="ExpeditionHud" parent="." instance=ExtResource("10_hud")]
+
+[node name="TouchControls" parent="." instance=ExtResource("21_touch_controls")]
+
+[node name="ExitChoice" parent="." instance=ExtResource("9_exit_choice")]
+
+[node name="ExploreChoice" parent="." instance=ExtResource("12_explore_choice")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("11_pause")]
+
+[node name="ExpeditionLog" parent="." instance=ExtResource("13_log")]
+
+[node name="VillageServices" parent="." instance=ExtResource("18_village_services")]
+
+[node name="DeathPanel" parent="." instance=ExtResource("20_death_panel")]
+
+[node name="EnemySpawner" type="Node2D" parent="."]
+script = ExtResource("3_spawner")
+enemy_scene = ExtResource("2_enemy")
+
+[node name="East" type="Marker2D" parent="EnemySpawner"]
+position = Vector2(300, 0)
+
+[node name="West" type="Marker2D" parent="EnemySpawner"]
+position = Vector2(-300, 0)
+
+[node name="South" type="Marker2D" parent="EnemySpawner"]
+position = Vector2(0, 260)
+
+[node name="North" type="Marker2D" parent="EnemySpawner"]
+position = Vector2(0, -260)
+
+[node name="SouthEast" type="Marker2D" parent="EnemySpawner"]
+position = Vector2(300, 220)
+
+[node name="NorthWest" type="Marker2D" parent="EnemySpawner"]
+position = Vector2(-300, -220)

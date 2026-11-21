@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WorldFragmentDefinition" load_steps=4 format=3 uid="uid://drlg2be8eher3"]
+
+[ext_resource type="Script" uid="uid://dwb6ftm6y0fog" path="res://scripts/world/WorldRegionDefinition.gd" id="1_0qyrt"]
+[ext_resource type="Script" uid="uid://cf4uso7o4d0r2" path="res://scripts/world/WorldFragmentDefinition.gd" id="1_fragment"]
+[ext_resource type="Resource" uid="uid://cdu0nwh42k22u" path="res://resources/world/regions/CryptRuins.tres" id="2_region"]
+
+[resource]
+script = ExtResource("1_fragment")
+fragment_id = &"prototype_fragment"
+display_name = "FRAGMENT SANS NOM"
+regions = Array[ExtResource("1_0qyrt")]([ExtResource("2_region")])

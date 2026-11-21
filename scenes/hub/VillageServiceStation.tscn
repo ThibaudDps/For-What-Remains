@@ -1,0 +1,37 @@
+[gd_scene load_steps=3 format=3 uid="uid://bp1y635wj16e0"]
+
+[ext_resource type="Script" uid="uid://dqn5ra7npt1e5" path="res://scenes/hub/VillageServiceStation.gd" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="InteractionShape"]
+size = Vector2(128, 82)
+
+[node name="VillageServiceStation" type="Area2D"]
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="Visual" type="Polygon2D" parent="."]
+z_index = -1
+polygon = PackedVector2Array(-54, -24, 54, -24, 54, 24, -54, 24)
+
+[node name="Title" type="Label" parent="."]
+offset_left = -70.0
+offset_top = -18.0
+offset_right = 70.0
+offset_bottom = 2.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "ARCHIVISTE"
+horizontal_alignment = 1
+
+[node name="Prompt" type="Label" parent="."]
+offset_left = -70.0
+offset_top = 30.0
+offset_right = 70.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0.05, 0.05, 0.05, 1)
+theme_override_font_sizes/font_size = 10
+text = "[ E · interagir ]"
+horizontal_alignment = 1
+
+[node name="InteractionArea" type="CollisionShape2D" parent="."]
+shape = SubResource("InteractionShape")

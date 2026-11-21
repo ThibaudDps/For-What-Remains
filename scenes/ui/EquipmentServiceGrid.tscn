@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://735tpbybemhv"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/EquipmentServiceSlot.tscn" id="1_slot"]
+
+[node name="EquipmentServiceGrid" type="GridContainer" unique_id=1669286935]
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 6
+
+[node name="Slot01" parent="." unique_id=1036963833 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot02" parent="." unique_id=1263001894 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot03" parent="." unique_id=167707195 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot04" parent="." unique_id=1669123734 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot05" parent="." unique_id=1724176687 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot06" parent="." unique_id=1564932931 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot07" parent="." unique_id=1918113655 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot08" parent="." unique_id=1073069842 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot09" parent="." unique_id=229623211 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot10" parent="." unique_id=1902723592 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot11" parent="." unique_id=412681773 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot12" parent="." unique_id=270174378 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot13" parent="." unique_id=1930846887 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot14" parent="." unique_id=1538197708 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot15" parent="." unique_id=1466642552 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot16" parent="." unique_id=62666736 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot17" parent="." unique_id=1133350663 instance=ExtResource("1_slot")]
+layout_mode = 2
+
+[node name="Slot18" parent="." unique_id=1161185966 instance=ExtResource("1_slot")]
+layout_mode = 2

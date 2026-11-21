@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/EquipmentDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+item_id = &"quick_dagger"
+display_name = "Dague vive"
+description = "Une arme légère qui accélère les attaques."
+slot_family = 0
+rarity = 1
+resonance_cost = 4
+haste = 2
+sell_value = 4

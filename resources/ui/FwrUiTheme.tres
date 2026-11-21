@@ -1,0 +1,212 @@
+[gd_resource type="Theme" format=3 uid="uid://o23kpkd8g7uv"]
+
+[ext_resource type="FontFile" uid="uid://b31xouv3anth6" path="res://assets/fonts/Millennium/Millennium-Regular_0.ttf" id="1_regular"]
+[ext_resource type="FontFile" uid="uid://1j5syyfyniax" path="res://assets/fonts/Millennium/Millennium-Bold.ttf" id="2_bold"]
+[ext_resource type="FontFile" uid="uid://cdm8tkq1wtasq" path="res://assets/fonts/Millennium/Millennium-Italic_0.ttf" id="3_italic"]
+
+[sub_resource type="StyleBoxFlat" id="ActionDisabled"]
+content_margin_left = 8.0
+content_margin_top = 7.0
+content_margin_right = 8.0
+content_margin_bottom = 7.0
+bg_color = Color(0.96, 0.96, 0.96, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.78, 0.78, 1)
+
+[sub_resource type="StyleBoxFlat" id="ActionFocus"]
+content_margin_left = 8.0
+content_margin_top = 7.0
+content_margin_right = 8.0
+content_margin_bottom = 7.0
+bg_color = Color(0.82, 0.82, 0.82, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.08, 0.08, 0.08, 1)
+
+[sub_resource type="StyleBoxFlat" id="ActionHover"]
+content_margin_left = 8.0
+content_margin_top = 7.0
+content_margin_right = 8.0
+content_margin_bottom = 7.0
+bg_color = Color(0.82, 0.82, 0.82, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.45, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="ActionNormal"]
+content_margin_left = 8.0
+content_margin_top = 7.0
+content_margin_right = 8.0
+content_margin_bottom = 7.0
+bg_color = Color(0.9, 0.9, 0.9, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.62, 0.62, 1)
+
+[sub_resource type="StyleBoxFlat" id="ActionPressed"]
+content_margin_left = 8.0
+content_margin_top = 7.0
+content_margin_right = 8.0
+content_margin_bottom = 7.0
+bg_color = Color(0.72, 0.72, 0.72, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.32, 0.32, 1)
+
+[sub_resource type="StyleBoxFlat" id="InventorySlotDisabled"]
+bg_color = Color(0.82, 0.82, 0.82, 0.48)
+
+[sub_resource type="StyleBoxFlat" id="InventorySlotFocus"]
+bg_color = Color(0.72, 0.72, 0.72, 0.78)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.08, 0.08, 0.08, 1)
+
+[sub_resource type="StyleBoxFlat" id="InventorySlotHover"]
+bg_color = Color(0.74, 0.74, 0.74, 0.78)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.42, 0.42, 1)
+
+[sub_resource type="StyleBoxFlat" id="InventorySlotPressed"]
+bg_color = Color(0.74, 0.74, 0.74, 0.78)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.28, 0.28, 1)
+
+[sub_resource type="StyleBoxFlat" id="InventorySlotNormal"]
+bg_color = Color(0.82, 0.82, 0.82, 0.48)
+
+[resource]
+default_font = ExtResource("1_regular")
+default_font_size = 14
+ActionButton/base_type = &"Button"
+ActionButton/colors/font_color = Color(0.08, 0.08, 0.08, 0.86)
+ActionButton/colors/font_disabled_color = Color(0.08, 0.08, 0.08, 0.28)
+ActionButton/colors/font_focus_color = Color(0, 0, 0, 1)
+ActionButton/colors/font_hover_color = Color(0.08, 0.08, 0.08, 1)
+ActionButton/colors/font_pressed_color = Color(0.08, 0.08, 0.08, 1)
+ActionButton/font_sizes/font_size = 14
+ActionButton/fonts/font = ExtResource("2_bold")
+ActionButton/styles/disabled = SubResource("ActionDisabled")
+ActionButton/styles/focus = SubResource("ActionFocus")
+ActionButton/styles/hover = SubResource("ActionHover")
+ActionButton/styles/normal = SubResource("ActionNormal")
+ActionButton/styles/pressed = SubResource("ActionPressed")
+BodyLabel/base_type = &"Label"
+BodyLabel/colors/font_color = Color(0.08, 0.08, 0.08, 1)
+BodyLabel/font_sizes/font_size = 14
+BodyLabel/fonts/font = ExtResource("1_regular")
+BodyRichText/base_type = &"RichTextLabel"
+BodyRichText/font_sizes/bold_font_size = 14
+BodyRichText/font_sizes/bold_italics_font_size = 14
+BodyRichText/font_sizes/italics_font_size = 14
+BodyRichText/font_sizes/mono_font_size = 14
+BodyRichText/font_sizes/normal_font_size = 14
+BodyRichText/fonts/bold_font = ExtResource("2_bold")
+BodyRichText/fonts/bold_italics_font = ExtResource("2_bold")
+BodyRichText/fonts/italics_font = ExtResource("3_italic")
+BodyRichText/fonts/normal_font = ExtResource("1_regular")
+BodyText/base_type = &"Label"
+BodyText/colors/font_color = Color(0.08, 0.08, 0.08, 1)
+BodyText/font_sizes/font_size = 14
+BodyText/fonts/font = ExtResource("1_regular")
+CompactRichText/base_type = &"RichTextLabel"
+CompactRichText/font_sizes/bold_font_size = 11
+CompactRichText/font_sizes/bold_italics_font_size = 11
+CompactRichText/font_sizes/italics_font_size = 11
+CompactRichText/font_sizes/mono_font_size = 11
+CompactRichText/font_sizes/normal_font_size = 11
+CompactRichText/fonts/bold_font = ExtResource("2_bold")
+CompactRichText/fonts/bold_italics_font = ExtResource("2_bold")
+CompactRichText/fonts/italics_font = ExtResource("3_italic")
+CompactRichText/fonts/normal_font = ExtResource("1_regular")
+CounterLabel/base_type = &"Label"
+CounterLabel/colors/font_color = Color(0.08, 0.08, 0.08, 1)
+CounterLabel/font_sizes/font_size = 14
+CounterLabel/fonts/font = ExtResource("2_bold")
+CounterText/base_type = &"Label"
+CounterText/colors/font_color = Color(0.08, 0.08, 0.08, 1)
+CounterText/font_sizes/font_size = 14
+CounterText/fonts/font = ExtResource("2_bold")
+DisplayLabel/base_type = &"Label"
+DisplayLabel/colors/font_color = Color(0.08, 0.08, 0.08, 1)
+DisplayLabel/font_sizes/font_size = 28
+DisplayLabel/fonts/font = ExtResource("2_bold")
+ExplanationLabel/base_type = &"Label"
+ExplanationLabel/colors/font_color = Color(0.25, 0.25, 0.25, 1)
+ExplanationLabel/font_sizes/font_size = 13
+ExplanationLabel/fonts/font = ExtResource("3_italic")
+HeaderLarge/base_type = &"Label"
+HeaderLarge/colors/font_color = Color(0.08, 0.08, 0.08, 1)
+HeaderLarge/font_sizes/font_size = 17
+HeaderLarge/fonts/font = ExtResource("2_bold")
+HelperText/base_type = &"Label"
+HelperText/colors/font_color = Color(0.25, 0.25, 0.25, 1)
+HelperText/font_sizes/font_size = 13
+HelperText/fonts/font = ExtResource("3_italic")
+InventorySlot/base_type = &"Button"
+InventorySlot/colors/font_color = Color(0.08, 0.08, 0.08, 1)
+InventorySlot/colors/font_disabled_color = Color(0.08, 0.08, 0.08, 1)
+InventorySlot/colors/font_focus_color = Color(0, 0, 0, 1)
+InventorySlot/colors/font_hover_color = Color(0.08, 0.08, 0.08, 1)
+InventorySlot/colors/font_hover_pressed_color = Color(0.97, 0.97, 0.97, 1)
+InventorySlot/colors/font_pressed_color = Color(0.97, 0.97, 0.97, 1)
+InventorySlot/fonts/font = ExtResource("2_bold")
+InventorySlot/styles/disabled = SubResource("InventorySlotDisabled")
+InventorySlot/styles/focus = SubResource("InventorySlotFocus")
+InventorySlot/styles/hover = SubResource("InventorySlotHover")
+InventorySlot/styles/hover_pressed = SubResource("InventorySlotPressed")
+InventorySlot/styles/normal = SubResource("InventorySlotNormal")
+InventorySlot/styles/pressed = SubResource("InventorySlotPressed")
+PanelRichText/base_type = &"RichTextLabel"
+PanelRichText/font_sizes/bold_font_size = 13
+PanelRichText/font_sizes/bold_italics_font_size = 13
+PanelRichText/font_sizes/italics_font_size = 13
+PanelRichText/font_sizes/mono_font_size = 13
+PanelRichText/font_sizes/normal_font_size = 13
+PanelRichText/fonts/bold_font = ExtResource("2_bold")
+PanelRichText/fonts/bold_italics_font = ExtResource("2_bold")
+PanelRichText/fonts/italics_font = ExtResource("3_italic")
+PanelRichText/fonts/normal_font = ExtResource("1_regular")
+RichTextLabel/colors/default_color = Color(0.08, 0.08, 0.08, 1)
+RichTextLabel/fonts/bold_font = ExtResource("2_bold")
+RichTextLabel/fonts/bold_italics_font = ExtResource("2_bold")
+RichTextLabel/fonts/italics_font = ExtResource("3_italic")
+RichTextLabel/fonts/normal_font = ExtResource("1_regular")
+ScreenTitle/base_type = &"Label"
+ScreenTitle/colors/font_color = Color(0.08, 0.08, 0.08, 1)
+ScreenTitle/font_sizes/font_size = 21
+ScreenTitle/fonts/font = ExtResource("2_bold")
+SectionTitle/base_type = &"Label"
+SectionTitle/colors/font_color = Color(0.08, 0.08, 0.08, 1)
+SectionTitle/font_sizes/font_size = 17
+SectionTitle/fonts/font = ExtResource("2_bold")
+SpecificTermLabel/base_type = &"Label"
+SpecificTermLabel/font_sizes/font_size = 12
+SpecificTermLabel/fonts/font = ExtResource("3_italic")
+SubtitleLabel/base_type = &"Label"
+SubtitleLabel/colors/font_color = Color(0.08, 0.08, 0.08, 1)
+SubtitleLabel/font_sizes/font_size = 17
+SubtitleLabel/fonts/font = ExtResource("2_bold")
+TitleLabel/base_type = &"Label"
+TitleLabel/colors/font_color = Color(0.08, 0.08, 0.08, 1)
+TitleLabel/font_sizes/font_size = 21
+TitleLabel/fonts/font = ExtResource("2_bold")

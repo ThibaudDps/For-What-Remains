@@ -1,0 +1,668 @@
+[gd_scene format=3 uid="uid://c5wctcw5bxpjq"]
+
+[ext_resource type="Theme" uid="uid://o23kpkd8g7uv" path="res://resources/ui/FwrUiTheme.tres" id="1_theme"]
+[ext_resource type="PackedScene" uid="uid://735tpbybemhv" path="res://scenes/ui/EquipmentServiceGrid.tscn" id="2_grid"]
+[ext_resource type="Texture2D" uid="uid://y6ux42po0oay" path="res://assets/sprites/pickups/Pearls_B&W.png" id="3_pearl"]
+[ext_resource type="PackedScene" path="res://scenes/ui/EquipmentServiceSlot.tscn" id="4_slot"]
+
+[sub_resource type="StyleBoxFlat" id="PanelBackground"]
+bg_color = Color(0.94, 0.94, 0.94, 0.99)
+
+[sub_resource type="StyleBoxFlat" id="DetailBackground"]
+bg_color = Color(0.86, 0.86, 0.86, 1)
+
+[node name="MobileLayout" type="Control" unique_id=813884262]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 540.0
+offset_bottom = 960.0
+mouse_filter = 1
+theme = ExtResource("1_theme")
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=1548039349]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.5
+offset_top = -300.5
+offset_right = 193.5
+offset_bottom = 156.5
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1.15, 1.15)
+theme_override_styles/panel = SubResource("PanelBackground")
+metadata/_edit_use_anchors_ = true
+
+[node name="Padding" type="MarginContainer" parent="Panel" unique_id=2147473503]
+layout_mode = 2
+size_flags_horizontal = 4
+offset_transform_enabled = true
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 3
+
+[node name="Layout" type="VBoxContainer" parent="Panel/Padding" unique_id=1132741162]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Panel/Padding/Layout" unique_id=1683035308]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Padding/Layout/Header" unique_id=116686]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ScreenTitle"
+theme_override_font_sizes/font_size = 23
+text = "ARCHIVISTE"
+vertical_alignment = 1
+
+[node name="PearlCount" type="Label" parent="Panel/Padding/Layout/Header" unique_id=398065285]
+layout_mode = 2
+theme_type_variation = &"CounterText"
+theme_override_font_sizes/font_size = 15
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="PearlSprite" type="TextureRect" parent="Panel/Padding/Layout/Header" unique_id=369500055]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_pearl")
+expand_mode = 1
+stretch_mode = 3
+
+[node name="CloseButton" type="Button" parent="Panel/Padding/Layout/Header" unique_id=583283362]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_font_sizes/font_size = 20
+text = "X"
+flat = true
+alignment = 2
+
+[node name="ServiceDescription" type="Label" parent="Panel/Padding/Layout" unique_id=961438165]
+custom_minimum_size = Vector2(0, 25)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_colors/font_color = Color(0.04, 0.04, 0.04, 1)
+theme_override_font_sizes/font_size = 14
+text = "Identifiez les Artéfacts et augmentez votre Résonance."
+autowrap_mode = 2
+
+[node name="Divider" type="HSeparator" parent="Panel/Padding/Layout" unique_id=115918859]
+layout_mode = 2
+
+[node name="Pages" type="MarginContainer" parent="Panel/Padding/Layout" unique_id=881052353]
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+
+[node name="ArchivistPage" type="VBoxContainer" parent="Panel/Padding/Layout/Pages" unique_id=484823075]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_override_constants/separation = 12
+
+[node name="ArchivistBody" type="VBoxContainer" parent="Panel/Padding/Layout/Pages/ArchivistPage" unique_id=762769643]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/separation = 16
+
+[node name="IdentificationContent" type="VBoxContainer" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody" unique_id=2070036926]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent" unique_id=1033315692]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="IdentificationTitle" type="Label" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent/HBoxContainer" unique_id=1662007657]
+custom_minimum_size = Vector2(165, 0)
+layout_mode = 2
+theme_type_variation = &"CounterText"
+theme_override_font_sizes/font_size = 16
+text = "IDENTIFICATION"
+
+[node name="IdentificationHelp" type="Label" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent/HBoxContainer" unique_id=2074127565]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HelperText"
+theme_override_font_sizes/font_size = 13
+text = "Révélez la nature des Artéfacts."
+
+[node name="IdentificationActions" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent" unique_id=1669584446]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="IdentifyButton" type="Button" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent/IdentificationActions" unique_id=1996618264]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(126, 45)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 12
+
+[node name="Content" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent/IdentificationActions/IdentifyButton" unique_id=220001001]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -53.0
+offset_top = -9.0
+offset_right = 53.0
+offset_bottom = 9.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="IdentifyButtonText" type="Label" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent/IdentificationActions/IdentifyButton/Content" unique_id=220001002]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CounterLabel"
+theme_override_font_sizes/font_size = 11
+text = "IDENTIFIER"
+vertical_alignment = 1
+
+[node name="IdentifyCostLabel" type="Label" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent/IdentificationActions/IdentifyButton/Content" unique_id=220001003]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+theme_type_variation = &"CounterLabel"
+theme_override_font_sizes/font_size = 11
+text = "5"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="IdentifyCostIcon" type="TextureRect" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent/IdentificationActions/IdentifyButton/Content" unique_id=220001004]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_pearl")
+expand_mode = 1
+stretch_mode = 3
+
+[node name="IdentifyAllButton" type="Button" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent/IdentificationActions" unique_id=2001119595]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(146, 45)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 12
+
+[node name="Content" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent/IdentificationActions/IdentifyAllButton" unique_id=220001005]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -63.0
+offset_top = -9.0
+offset_right = 63.0
+offset_bottom = 9.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="IdentifyAllButtonText" type="Label" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent/IdentificationActions/IdentifyAllButton/Content" unique_id=220001006]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CounterLabel"
+theme_override_font_sizes/font_size = 10
+text = "TOUT IDENTIFIER"
+vertical_alignment = 1
+
+[node name="IdentifyAllCostLabel" type="Label" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent/IdentificationActions/IdentifyAllButton/Content" unique_id=220001007]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 0)
+layout_mode = 2
+theme_type_variation = &"CounterLabel"
+theme_override_font_sizes/font_size = 11
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="IdentifyAllCostIcon" type="TextureRect" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent/IdentificationActions/IdentifyAllButton/Content" unique_id=220001008]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_pearl")
+expand_mode = 1
+stretch_mode = 3
+
+[node name="ServiceSeparator" type="HSeparator" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody" unique_id=2138157653]
+layout_mode = 2
+
+[node name="ResonanceContent" type="VBoxContainer" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody" unique_id=1942069563]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 10
+
+[node name="ResonanceHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/ResonanceContent" unique_id=972093229]
+layout_mode = 2
+
+[node name="ResonanceTitle" type="Label" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/ResonanceContent/ResonanceHeader" unique_id=1654388231]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_type_variation = &"CounterText"
+theme_override_font_sizes/font_size = 16
+text = "RÉSONANCE"
+
+[node name="ResonanceHelp" type="Label" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/ResonanceContent/ResonanceHeader" unique_id=475368128]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HelperText"
+theme_override_font_sizes/font_size = 13
+text = "Capacité de port d'équipement."
+
+[node name="UpgradeActions" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/ResonanceContent" unique_id=1109449513]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 12
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/ResonanceContent/UpgradeActions" unique_id=159873083]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+
+[node name="ResonanceLabel" type="Label" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/ResonanceContent/UpgradeActions/VBoxContainer2" unique_id=1488607963]
+layout_mode = 2
+theme_type_variation = &"BodyText"
+theme_override_font_sizes/font_size = 14
+text = "Actuelle : 4"
+
+[node name="NextUpgradeLabel" type="Label" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/ResonanceContent/UpgradeActions/VBoxContainer2" unique_id=1950920056]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CounterText"
+theme_override_font_sizes/font_size = 13
+text = "PROCHAINE AMÉLIORATION : 8"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/ResonanceContent/UpgradeActions" unique_id=149421233]
+layout_mode = 2
+
+[node name="UpgradeButton" type="Button" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/ResonanceContent/UpgradeActions/VBoxContainer" unique_id=873659461]
+custom_minimum_size = Vector2(146, 46)
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 13
+
+[node name="Content" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/ResonanceContent/UpgradeActions/VBoxContainer/UpgradeButton" unique_id=1221498212]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -63.0
+offset_top = -9.0
+offset_right = 63.0
+offset_bottom = 9.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="UpgradeButtonText" type="Label" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/ResonanceContent/UpgradeActions/VBoxContainer/UpgradeButton/Content" unique_id=675643081]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CounterLabel"
+theme_override_font_sizes/font_size = 12
+text = "AMÉLIORER"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ResonanceLabel2" type="Label" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/ResonanceContent/UpgradeActions/VBoxContainer/UpgradeButton/Content" unique_id=126709617]
+custom_minimum_size = Vector2(22, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_type_variation = &"CounterLabel"
+theme_override_font_sizes/font_size = 12
+text = "50"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="UpgradeCostIcon" type="TextureRect" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/ResonanceContent/UpgradeActions/VBoxContainer/UpgradeButton/Content" unique_id=429933290]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_pearl")
+expand_mode = 1
+stretch_mode = 3
+
+[node name="ChestPage" type="VBoxContainer" parent="Panel/Padding/Layout/Pages" unique_id=1553122321]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StorageColumns" type="VBoxContainer" parent="Panel/Padding/Layout/Pages/ChestPage" unique_id=1969566925]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="BagColumn" type="VBoxContainer" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns" unique_id=2101414946]
+custom_minimum_size = Vector2(404, 0)
+layout_mode = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/BagColumn" unique_id=1697131922]
+layout_mode = 2
+alignment = 1
+
+[node name="BagTitle" type="Label" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/BagColumn/HBoxContainer" unique_id=1144164798]
+custom_minimum_size = Vector2(294, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CounterText"
+theme_override_font_sizes/font_size = 15
+text = "SAC"
+horizontal_alignment = 1
+
+[node name="EquipementTitle" type="Label" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/BagColumn/HBoxContainer" unique_id=1657462939]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CounterText"
+theme_override_font_sizes/font_size = 15
+text = "Équipé"
+horizontal_alignment = 1
+
+[node name="BagSourceLayout" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/BagColumn" unique_id=250000001]
+custom_minimum_size = Vector2(404, 144)
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="ChestBagGrid" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/BagColumn/BagSourceLayout" unique_id=320836641 instance=ExtResource("2_grid")]
+custom_minimum_size = Vector2(294, 144)
+layout_mode = 2
+
+[node name="ChestEquippedGrid" type="GridContainer" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/BagColumn/BagSourceLayout" unique_id=250000003]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(94, 144)
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="EquippedSlot01" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/BagColumn/BagSourceLayout/ChestEquippedGrid" unique_id=250000004 instance=ExtResource("4_slot")]
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+
+[node name="EquippedSlot02" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/BagColumn/BagSourceLayout/ChestEquippedGrid" unique_id=250000005 instance=ExtResource("4_slot")]
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+
+[node name="EquippedSlot03" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/BagColumn/BagSourceLayout/ChestEquippedGrid" unique_id=250000006 instance=ExtResource("4_slot")]
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+
+[node name="EquippedSlot04" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/BagColumn/BagSourceLayout/ChestEquippedGrid" unique_id=250000007 instance=ExtResource("4_slot")]
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+
+[node name="EquippedSlot05" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/BagColumn/BagSourceLayout/ChestEquippedGrid" unique_id=250000008 instance=ExtResource("4_slot")]
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+
+[node name="EquippedSlot06" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/BagColumn/BagSourceLayout/ChestEquippedGrid" unique_id=250000009 instance=ExtResource("4_slot")]
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+
+[node name="ChestColumn" type="VBoxContainer" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns" unique_id=845565820]
+layout_mode = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="ChestTitle" type="Label" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/ChestColumn" unique_id=166410948]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"CounterText"
+theme_override_font_sizes/font_size = 15
+text = "COFFRE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ChestStorageGrid" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/ChestColumn" unique_id=309901251 instance=ExtResource("2_grid")]
+custom_minimum_size = Vector2(394, 144)
+layout_mode = 2
+size_flags_horizontal = 4
+columns = 8
+
+[node name="Slot19" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/ChestColumn/ChestStorageGrid" unique_id=250000010 instance=ExtResource("4_slot")]
+layout_mode = 2
+
+[node name="Slot20" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/ChestColumn/ChestStorageGrid" unique_id=250000011 instance=ExtResource("4_slot")]
+layout_mode = 2
+
+[node name="Slot21" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/ChestColumn/ChestStorageGrid" unique_id=250000012 instance=ExtResource("4_slot")]
+layout_mode = 2
+
+[node name="Slot22" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/ChestColumn/ChestStorageGrid" unique_id=250000013 instance=ExtResource("4_slot")]
+layout_mode = 2
+
+[node name="Slot23" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/ChestColumn/ChestStorageGrid" unique_id=250000014 instance=ExtResource("4_slot")]
+layout_mode = 2
+
+[node name="Slot24" parent="Panel/Padding/Layout/Pages/ChestPage/StorageColumns/ChestColumn/ChestStorageGrid" unique_id=250000015 instance=ExtResource("4_slot")]
+layout_mode = 2
+
+[node name="ReliquaryPage" type="VBoxContainer" parent="Panel/Padding/Layout/Pages" unique_id=15292372]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/separation = 8
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ReliquaryPage" unique_id=564413915]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2" unique_id=1705750770]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="SaleActions" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer" unique_id=277297488]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="BagSourceButton" type="Button" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer/SaleActions" unique_id=948120186]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 13
+toggle_mode = true
+text = "SAC"
+
+[node name="ChestSourceButton" type="Button" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer/SaleActions" unique_id=401803044]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 13
+toggle_mode = true
+text = "COFFRE"
+
+[node name="SourceGridHost" type="Control" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer" unique_id=614213393]
+custom_minimum_size = Vector2(295, 144)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="ReliquaryBagGrid" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer/SourceGridHost" unique_id=1981077631 instance=ExtResource("2_grid")]
+layout_mode = 0
+offset_right = 294.0
+offset_bottom = 144.0
+
+[node name="ReliquaryChestGrid" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer/SourceGridHost" unique_id=1448427232 instance=ExtResource("2_grid")]
+layout_mode = 0
+offset_right = 294.0
+offset_bottom = 144.0
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2" unique_id=181552970]
+layout_mode = 2
+size_flags_horizontal = 2
+
+[node name="EquipementLabel" type="Label" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer2" unique_id=383322339]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_vertical = 1
+theme_type_variation = &"HeaderMedium"
+theme_override_colors/font_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_font_sizes/font_size = 14
+text = "Équipé"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EquippedGrid" type="GridContainer" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer2" unique_id=485550582]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(94, 144)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="EquippedSlot01" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer2/EquippedGrid" unique_id=1744026322 instance=ExtResource("4_slot")]
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+
+[node name="EquippedSlot02" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer2/EquippedGrid" unique_id=81279642 instance=ExtResource("4_slot")]
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+
+[node name="EquippedSlot03" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer2/EquippedGrid" unique_id=525782924 instance=ExtResource("4_slot")]
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+
+[node name="EquippedSlot04" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer2/EquippedGrid" unique_id=1401829680 instance=ExtResource("4_slot")]
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+
+[node name="EquippedSlot05" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer2/EquippedGrid" unique_id=482781721 instance=ExtResource("4_slot")]
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+
+[node name="EquippedSlot06" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer2/VBoxContainer2/EquippedGrid" unique_id=437374985 instance=ExtResource("4_slot")]
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+
+[node name="Control" type="Control" parent="Panel/Padding/Layout/Pages/ReliquaryPage" unique_id=1474233751]
+custom_minimum_size = Vector2(0, 15)
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ReliquaryPage" unique_id=367326999]
+layout_mode = 2
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer" unique_id=922177222]
+layout_mode = 2
+
+[node name="BasketTitle" type="Label" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer/VBoxContainer2" unique_id=583754870]
+custom_minimum_size = Vector2(0, 35)
+layout_mode = 2
+theme_type_variation = &"CounterText"
+theme_override_font_sizes/font_size = 15
+text = "À VENDRE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SaleBasketGrid" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer/VBoxContainer2" unique_id=1142870347 instance=ExtResource("2_grid")]
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer" unique_id=1050772857]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer/VBoxContainer" unique_id=1987283471]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BasketPrefix" type="Label" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer/VBoxContainer/VBoxContainer" unique_id=240868442]
+custom_minimum_size = Vector2(94, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_font_sizes/font_size = 14
+text = "VALEUR :"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BasketValueRow" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer/VBoxContainer/VBoxContainer" unique_id=1373823608]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="BasketAmount" type="Label" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer/VBoxContainer/VBoxContainer/BasketValueRow" unique_id=721539444]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_font_sizes/font_size = 14
+text = "0"
+vertical_alignment = 1
+
+[node name="BasketPearlIcon" type="TextureRect" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer/VBoxContainer/VBoxContainer/BasketValueRow" unique_id=1776698616]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_pearl")
+expand_mode = 1
+stretch_mode = 3
+
+[node name="ConfirmSaleButton" type="Button" parent="Panel/Padding/Layout/Pages/ReliquaryPage/HBoxContainer/VBoxContainer" unique_id=330638894]
+custom_minimum_size = Vector2(0, 45)
+layout_mode = 2
+theme_type_variation = &"ActionButton"
+theme_override_font_sizes/font_size = 14
+disabled = true
+text = "VENDRE"
+
+[node name="StatusPanel" type="PanelContainer" parent="Panel/Padding/Layout" unique_id=2054463905]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_styles/panel = SubResource("DetailBackground")
+
+[node name="StatusLabel" type="Label" parent="Panel/Padding/Layout/StatusPanel" unique_id=939268301]
+layout_mode = 2
+theme_type_variation = &"HelperText"
+theme_override_font_sizes/font_size = 13
+text = "Sélectionnez ou déplacez un équipement."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Control2" type="Control" parent="Panel/Padding/Layout" unique_id=50728016]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2

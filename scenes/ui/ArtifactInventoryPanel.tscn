@@ -1,0 +1,773 @@
+[gd_scene format=3 uid="uid://cu356pmf8vrxd"]
+
+[ext_resource type="Script" uid="uid://d2i160df1xx6" path="res://scenes/ui/ArtifactInventoryPanel.gd" id="1_inventory"]
+[ext_resource type="Texture2D" uid="uid://y6ux42po0oay" path="res://assets/sprites/pickups/Pearls_B&W.png" id="2_pearl"]
+[ext_resource type="Theme" uid="uid://o23kpkd8g7uv" path="res://resources/ui/FwrUiTheme.tres" id="3_theme"]
+[ext_resource type="Script" uid="uid://dnjb4tac4dl84" path="res://scripts/ui/ResponsiveUiRoot.gd" id="4_responsive"]
+
+[sub_resource type="StyleBoxFlat" id="PanelBackground"]
+bg_color = Color(0.94, 0.94, 0.94, 0.99)
+
+[node name="ArtifactInventory" type="CanvasLayer" unique_id=349390733]
+process_mode = 3
+layer = 24
+script = ExtResource("1_inventory")
+
+[node name="Dimmer" type="ColorRect" parent="." unique_id=1368654079]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+color = Color(0.05, 0.05, 0.05, 0.3)
+
+[node name="ResponsiveRoot" type="Control" parent="Dimmer" unique_id=310945954]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+script = ExtResource("4_responsive")
+
+[node name="DesktopLayout" type="Control" parent="Dimmer/ResponsiveRoot" unique_id=2121466316]
+anchors_preset = 0
+offset_right = 960.0
+offset_bottom = 540.0
+mouse_filter = 1
+
+[node name="SafeMargin" type="Control" parent="Dimmer/ResponsiveRoot/DesktopLayout" unique_id=298411162]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="InventoryPanel" type="PanelContainer" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin" unique_id=583498958]
+custom_minimum_size = Vector2(320, 300)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -170.0
+offset_right = 310.0
+offset_bottom = 156.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("PanelBackground")
+
+[node name="PanelPadding" type="MarginContainer" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel" unique_id=1291994573]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="Layout" type="VBoxContainer" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding" unique_id=1069132008]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout" unique_id=1346656908]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Title" type="Label" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/Header" unique_id=2098756480]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ScreenTitle"
+theme_override_colors/font_color = Color(0.03, 0.03, 0.03, 1)
+theme_override_font_sizes/font_size = 21
+text = "Inventaire"
+
+[node name="PearlCount" type="Label" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/Header" unique_id=158613580]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_type_variation = &"CounterText"
+theme_override_colors/font_color = Color(0.04, 0.04, 0.04, 1)
+theme_override_font_sizes/font_size = 14
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="PearlSprite" type="TextureRect" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/Header" unique_id=1234841531]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+size_flags_stretch_ratio = 0.0
+texture = ExtResource("2_pearl")
+stretch_mode = 2
+
+[node name="CloseButton" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/Header" unique_id=920386240]
+modulate = Color(0.08, 0.08, 0.08, 1)
+texture_filter = 1
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "X"
+flat = true
+
+[node name="Divider" type="HSeparator" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout" unique_id=1490767815]
+layout_mode = 2
+
+[node name="ResponsiveBody" type="HFlowContainer" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout" unique_id=697131251]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+alignment = 1
+
+[node name="EquipmentSection" type="VBoxContainer" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody" unique_id=237197760]
+custom_minimum_size = Vector2(280, 230)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 7
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection" unique_id=2086810670]
+layout_mode = 2
+
+[node name="EquipmentTitle" type="Label" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/HBoxContainer" unique_id=707882738]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeaderLarge"
+theme_override_colors/font_color = Color(0.03, 0.03, 0.03, 1)
+theme_override_font_sizes/font_size = 17
+text = "Équipement"
+horizontal_alignment = 3
+
+[node name="ResonanceCapacity" type="Label" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/HBoxContainer" unique_id=1024017192]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_colors/font_color = Color(0.03, 0.03, 0.03, 1)
+theme_override_font_sizes/font_size = 17
+text = "           Rés 0/4"
+horizontal_alignment = 3
+
+[node name="EquipmentArea" type="HBoxContainer" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection" unique_id=1174711174]
+layout_mode = 2
+size_flags_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="EquipmentSlots" type="GridContainer" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea" unique_id=56260996]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="ArmorSlot" type="ColorRect" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea/EquipmentSlots" unique_id=1259153817]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="RelicSlot1" type="ColorRect" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea/EquipmentSlots" unique_id=1362109386]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="RelicSlot2" type="ColorRect" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea/EquipmentSlots" unique_id=638514182]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="PrimaryEquipmentSlot" type="ColorRect" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea" unique_id=994275855]
+custom_minimum_size = Vector2(132, 144)
+layout_mode = 2
+size_flags_horizontal = 3
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="EquipmentSlots2" type="GridContainer" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea" unique_id=694620293]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="WeaponSlot1" type="ColorRect" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea/EquipmentSlots2" unique_id=964200217]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="WeaponSlot2" type="ColorRect" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea/EquipmentSlots2" unique_id=1933635223]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="EquipmentSlot3" type="ColorRect" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea/EquipmentSlots2" unique_id=1071241194]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="EquipmentBonuses" type="ColorRect" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection" unique_id=1836429360]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_vertical = 3
+color = Color(0.86, 0.86, 0.86, 1)
+
+[node name="BonusLabel" type="RichTextLabel" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentBonuses" unique_id=1288481597]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 6.5
+offset_right = -10.0
+offset_bottom = -7.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 12
+theme_override_font_sizes/bold_font_size = 12
+theme_override_font_sizes/bold_italics_font_size = 12
+theme_override_font_sizes/italics_font_size = 12
+bbcode_enabled = true
+text = "[b]BONUS D’ÉQUIPEMENT[/b]
+[i]Pas de bonus actif[/i]"
+scroll_active = false
+tab_size = 3
+
+[node name="BagSection" type="VBoxContainer" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody" unique_id=1289631613]
+custom_minimum_size = Vector2(280, 230)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 7
+
+[node name="BagTitle" type="Label" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection" unique_id=57503918]
+layout_mode = 2
+theme_type_variation = &"HeaderLarge"
+theme_override_colors/font_color = Color(0.03, 0.03, 0.03, 1)
+theme_override_font_sizes/font_size = 17
+text = "Sac"
+
+[node name="Slots" type="GridContainer" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection" unique_id=1473911978]
+layout_mode = 2
+size_flags_stretch_ratio = 0.0
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 6
+
+[node name="BagSlot01" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1404491610]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot02" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1572944604]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot03" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1021109629]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot04" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1385391791]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot05" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1724542508]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot06" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1728649988]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot07" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1921874291]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot08" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1727851225]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot09" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=19935786]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot10" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1158198201]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot11" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1272642904]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot12" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=863462331]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot13" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=922910477]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot14" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1815439775]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot15" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1038381802]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot16" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=404840628]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot17" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=155677307]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot18" type="Button" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=163100310]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="Details" type="ColorRect" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection" unique_id=1539799463]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+color = Color(0.86, 0.86, 0.86, 1)
+
+[node name="DetailsLabel" type="RichTextLabel" parent="Dimmer/ResponsiveRoot/DesktopLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Details" unique_id=348472486]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 7.0
+offset_right = -10.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/italics_font_size = 12
+bbcode_enabled = true
+text = "[i]Sélectionnez un objet pour afficher ses informations.[/i]"
+autowrap_mode = 2
+
+[node name="MobileLayout" type="Control" parent="Dimmer/ResponsiveRoot" unique_id=474111505]
+anchors_preset = 0
+offset_right = 540.0
+offset_bottom = 960.0
+mouse_filter = 1
+
+[node name="SafeMargin" type="Control" parent="Dimmer/ResponsiveRoot/MobileLayout" unique_id=488253455]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="InventoryPanel" type="PanelContainer" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin" unique_id=1007316605]
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -159.0
+offset_top = -340.6
+offset_right = 159.0
+offset_bottom = 225.4
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1.2, 1.2)
+pivot_offset_ratio = Vector2(0.5, 0)
+theme_override_styles/panel = SubResource("PanelBackground")
+
+[node name="PanelPadding" type="MarginContainer" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel" unique_id=878248687]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="Layout" type="VBoxContainer" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding" unique_id=1376379231]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout" unique_id=1690579430]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Title" type="Label" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/Header" unique_id=736840457]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ScreenTitle"
+theme_override_colors/font_color = Color(0.03, 0.03, 0.03, 1)
+theme_override_font_sizes/font_size = 21
+text = "Inventaire"
+
+[node name="PearlCount" type="Label" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/Header" unique_id=1305287158]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_type_variation = &"CounterText"
+theme_override_colors/font_color = Color(0.04, 0.04, 0.04, 1)
+theme_override_font_sizes/font_size = 14
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="PearlSprite" type="TextureRect" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/Header" unique_id=75642901]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+size_flags_stretch_ratio = 0.0
+texture = ExtResource("2_pearl")
+stretch_mode = 2
+
+[node name="CloseButton" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/Header" unique_id=1187413049]
+modulate = Color(0.08, 0.08, 0.08, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "X"
+flat = true
+
+[node name="Divider" type="HSeparator" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout" unique_id=821082727]
+layout_mode = 2
+
+[node name="ResponsiveBody" type="VBoxContainer" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout" unique_id=257426384]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 2
+alignment = 1
+
+[node name="EquipmentSection" type="VBoxContainer" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody" unique_id=1929026976]
+custom_minimum_size = Vector2(0, 230)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 3
+theme_override_constants/separation = 7
+
+[node name="EquipmentHeader" type="HBoxContainer" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection" unique_id=1958121674]
+layout_mode = 2
+
+[node name="EquipmentTitle" type="Label" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentHeader" unique_id=1133821213]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeaderLarge"
+theme_override_colors/font_color = Color(0.03, 0.03, 0.03, 1)
+theme_override_font_sizes/font_size = 17
+text = "Équipement"
+horizontal_alignment = 3
+
+[node name="ResonanceCapacity" type="Label" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentHeader" unique_id=126113523]
+layout_mode = 2
+theme_type_variation = &"HeaderLarge"
+theme_override_colors/font_color = Color(0.03, 0.03, 0.03, 1)
+theme_override_font_sizes/font_size = 17
+text = "Rés 0/4"
+horizontal_alignment = 3
+
+[node name="EquipmentArea" type="HBoxContainer" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection" unique_id=1369078056]
+custom_minimum_size = Vector2(294, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="EquipmentSlots" type="GridContainer" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea" unique_id=518690075]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="ArmorSlot" type="ColorRect" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea/EquipmentSlots" unique_id=1906709943]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="RelicSlot1" type="ColorRect" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea/EquipmentSlots" unique_id=1462839857]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="RelicSlot2" type="ColorRect" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea/EquipmentSlots" unique_id=81124476]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="PrimaryEquipmentSlot" type="ColorRect" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea" unique_id=621268097]
+custom_minimum_size = Vector2(132, 144)
+layout_mode = 2
+size_flags_horizontal = 3
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="EquipmentSlots2" type="GridContainer" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea" unique_id=1112682851]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="WeaponSlot1" type="ColorRect" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea/EquipmentSlots2" unique_id=608762132]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="WeaponSlot2" type="ColorRect" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea/EquipmentSlots2" unique_id=1613666724]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="EquipmentSlot3" type="ColorRect" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentArea/EquipmentSlots2" unique_id=499247655]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+color = Color(0.82, 0.82, 0.82, 0.48)
+
+[node name="EquipmentBonuses" type="ColorRect" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection" unique_id=31274934]
+custom_minimum_size = Vector2(294, 58)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 3
+color = Color(0.86, 0.86, 0.86, 1)
+
+[node name="BonusLabel" type="RichTextLabel" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentBonuses" unique_id=1372347888]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 7.0
+offset_right = -5.0
+offset_bottom = -7.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 12
+theme_override_font_sizes/bold_font_size = 12
+theme_override_font_sizes/bold_italics_font_size = 12
+bbcode_enabled = true
+text = "[b]BONUS D’ÉQUIPEMENT[/b]"
+scroll_active = false
+tab_size = 3
+
+[node name="Bonustext" type="RichTextLabel" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/EquipmentSection/EquipmentBonuses" unique_id=917929294]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 26.0
+offset_right = -9.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 12
+theme_override_font_sizes/italics_font_size = 12
+bbcode_enabled = true
+text = "[i]Pas de bonus actif[/i]"
+scroll_active = false
+tab_size = 3
+
+[node name="BagSection" type="VBoxContainer" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody" unique_id=1984693565]
+custom_minimum_size = Vector2(0, 230)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 2
+theme_override_constants/separation = 7
+
+[node name="BagTitle" type="Label" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection" unique_id=1845654795]
+layout_mode = 2
+theme_type_variation = &"HeaderLarge"
+theme_override_colors/font_color = Color(0.03, 0.03, 0.03, 1)
+theme_override_font_sizes/font_size = 17
+text = "Sac"
+
+[node name="Slots" type="GridContainer" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection" unique_id=1906483054]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 6
+
+[node name="BagSlot01" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=895431651]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot02" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1674501591]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot03" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1943728635]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot04" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=921448554]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot05" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=490442610]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot06" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1438528298]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot07" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=996108015]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot08" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=832459987]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot09" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1136688429]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot10" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1458093148]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot11" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1081694429]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot12" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=226463640]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot13" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1101984628]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot14" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1507600707]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot15" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=552532396]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot16" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1102384325]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot17" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1028895971]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="BagSlot18" type="Button" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Slots" unique_id=1486152253]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"InventorySlot"
+toggle_mode = true
+
+[node name="Details" type="ColorRect" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection" unique_id=722453823]
+custom_minimum_size = Vector2(294, 70)
+layout_mode = 2
+color = Color(0.86, 0.86, 0.86, 1)
+
+[node name="DetailsLabel" type="RichTextLabel" parent="Dimmer/ResponsiveRoot/MobileLayout/SafeMargin/InventoryPanel/PanelPadding/Layout/ResponsiveBody/BagSection/Details" unique_id=1354618343]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -9.0
+offset_bottom = -9.0
+grow_horizontal = 2
+grow_vertical = 2
+bbcode_enabled = true
+text = "[i]Sélectionnez un objet pour afficher ses informations.[/i]"
+autowrap_mode = 2

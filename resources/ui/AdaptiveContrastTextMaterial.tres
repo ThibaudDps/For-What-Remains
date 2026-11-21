@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dubsnejtqodp2"]
+
+[sub_resource type="Shader" id="Shader_adaptive_contrast"]
+code = "shader_type canvas_item;
+
+uniform sampler2D screen_texture : hint_screen_texture, filter_nearest;
+
+void fragment() {
+	vec4 source = texture(TEXTURE, UV) * COLOR;
+	vec3 background = textureLod(screen_texture, SCREEN_UV, 0.0).rgb;
+	float luminance = dot(background, vec3(0.2126, 0.7152, 0.0722));
+	vec3 ink = luminance > 0.5 ? vec3(0.02) : vec3(0.98);
+	COLOR = vec4(ink, source.a);
+}"
+
+[resource]
+shader = SubResource("Shader_adaptive_contrast")

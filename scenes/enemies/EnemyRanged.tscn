@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemyBasic.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/EnemyRanged.gd" id="2_ranged"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemyProjectile.tscn" id="3_projectile"]
+
+[node name="EnemyRanged" instance=ExtResource("1_base")]
+move_speed = 90.0
+max_health = 2
+script = ExtResource("2_ranged")
+projectile_scene = ExtResource("3_projectile")
+
+[node name="PlaceholderVisual" parent="." index="0"]
+polygon = PackedVector2Array(0, -22, 22, 18, -22, 18)
+color = Color(0.42, 0.42, 0.42, 1)
+
+[node name="Center" parent="." index="1"]
+polygon = PackedVector2Array(-5, -5, 5, -5, 5, 5, -5, 5)
+color = Color(0.08, 0.08, 0.08, 1)

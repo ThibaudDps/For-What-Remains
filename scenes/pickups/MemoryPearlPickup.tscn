@@ -1,0 +1,42 @@
+[gd_scene load_steps=4 format=3 uid="uid://bxxlg4c1bxbfs"]
+
+[ext_resource type="Script" uid="uid://dmonhdblijhbs" path="res://scenes/pickups/MemoryPearlPickup.gd" id="1_pickup"]
+[ext_resource type="Texture2D" uid="uid://y6ux42po0oay" path="res://assets/sprites/pickups/Pearls_B&W.png" id="2_3hh72"]
+
+[sub_resource type="CircleShape2D" id="Shape_pickup"]
+radius = 17.0
+
+[node name="MemoryPearlPickup" type="Area2D" groups=["memory_pearl_pickups"]]
+collision_layer = 8
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_pickup")
+
+[node name="PlaceholderVisual" type="Node2D" parent="."]
+
+[node name="OuterPearl" type="Polygon2D" parent="PlaceholderVisual"]
+color = Color(0.08, 0.08, 0.08, 1)
+polygon = PackedVector2Array(-8, -18, 8, -18, 8, -16, 12, -16, 12, -12, 16, -12, 16, -8, 18, -8, 18, 8, 16, 8, 16, 12, 12, 12, 12, 16, 8, 16, 8, 18, -8, 18, -8, 16, -12, 16, -12, 12, -16, 12, -16, 8, -18, 8, -18, -8, -16, -8, -16, -12, -12, -12, -12, -16, -8, -16)
+
+[node name="InnerPearl" type="Polygon2D" parent="PlaceholderVisual"]
+color = Color(0.86, 0.86, 0.86, 1)
+polygon = PackedVector2Array(-8, -14, 8, -14, 8, -12, 12, -12, 12, -8, 14, -8, 14, 8, 12, 8, 12, 12, 8, 12, 8, 14, -8, 14, -8, 12, -12, 12, -12, 8, -14, 8, -14, -8, -12, -8, -12, -12, -8, -12)
+
+[node name="Highlight" type="Polygon2D" parent="PlaceholderVisual"]
+color = Color(0.99, 0.99, 0.99, 1)
+polygon = PackedVector2Array(-10, -10, -2, -10, -2, -6, -6, -6, -6, 2, -10, 2)
+
+[node name="MidShade" type="Polygon2D" parent="PlaceholderVisual"]
+color = Color(0.64, 0.64, 0.64, 1)
+polygon = PackedVector2Array(2, -10, 10, -10, 10, -6, 14, -6, 14, 6, 10, 6, 10, 10, 2, 10, 2, 14, -6, 14, -6, 6, -2, 6, -2, -6, 2, -6)
+
+[node name="DeepShade" type="Polygon2D" parent="PlaceholderVisual"]
+color = Color(0.48, 0.48, 0.48, 1)
+polygon = PackedVector2Array(2, 0, 10, 0, 10, 4, 14, 4, 14, 8, 10, 8, 10, 12, 2, 12, 2, 14, -6, 14, -6, 8, -2, 8, -2, 0)
+
+[node name="PearlSprite" type="Sprite2D" parent="."]
+scale = Vector2(1.33333, 1.33333)
+texture = ExtResource("2_3hh72")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_pickup")

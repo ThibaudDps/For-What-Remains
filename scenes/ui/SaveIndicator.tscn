@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://dsryht5etydg0"]
+
+[ext_resource type="Script" uid="uid://daudpc0oig1mi" path="res://scenes/ui/SaveIndicator.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://o23kpkd8g7uv" path="res://resources/ui/FwrUiTheme.tres" id="2_theme"]
+[ext_resource type="Script" uid="uid://dnjb4tac4dl84" path="res://scripts/ui/ResponsiveUiRoot.gd" id="3_responsive"]
+[ext_resource type="Material" uid="uid://dubsnejtqodp2" path="res://resources/ui/AdaptiveContrastTextMaterial.tres" id="4_adaptive_contrast"]
+
+[node name="SaveIndicator" type="CanvasLayer" unique_id=640288723]
+process_mode = 3
+layer = 40
+script = ExtResource("1_script")
+
+[node name="ResponsiveRoot" type="Control" parent="." unique_id=1339858608]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_responsive")
+fill_available_frame = true
+
+[node name="DesktopLayout" type="Control" parent="ResponsiveRoot" unique_id=367160795]
+visible = false
+anchors_preset = 0
+offset_right = 960.0
+offset_bottom = 540.0
+mouse_filter = 2
+
+[node name="SafeMargin" type="MarginContainer" parent="ResponsiveRoot/DesktopLayout" unique_id=1522164740]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 16.0
+offset_right = 250.0
+offset_bottom = 46.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Label" type="Label" parent="ResponsiveRoot/DesktopLayout/SafeMargin" unique_id=665083335]
+material = ExtResource("4_adaptive_contrast")
+layout_mode = 2
+theme_type_variation = &"HelperText"
+theme_override_font_sizes/font_size = 12
+text = "SAUVEGARDE..."
+mouse_filter = 2
+
+[node name="MobileLayout" type="Control" parent="ResponsiveRoot" unique_id=300489919]
+anchors_preset = 0
+offset_right = 540.0
+offset_bottom = 960.0
+mouse_filter = 2
+
+[node name="SafeMargin" type="MarginContainer" parent="ResponsiveRoot/MobileLayout" unique_id=927283098]
+layout_mode = 1
+offset_left = 108.0
+offset_right = 294.0
+offset_bottom = 85.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Label" type="Label" parent="ResponsiveRoot/MobileLayout/SafeMargin" unique_id=1585290381]
+material = ExtResource("4_adaptive_contrast")
+layout_mode = 2
+theme_type_variation = &"HelperText"
+theme_override_font_sizes/font_size = 14
+text = "SAUVEGARDE..."
+mouse_filter = 2

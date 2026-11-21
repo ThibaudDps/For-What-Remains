@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/EquipmentDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+item_id = &"memory_ring"
+display_name = "Anneau de mémoire"
+description = "Une relique équilibrant puissance et vitalité."
+slot_family = 2
+rarity = 1
+resonance_cost = 4
+power = 1
+vitality = 1
+sell_value = 5

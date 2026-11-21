@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/inventory/EquipmentDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+item_id = &"rusty_sword"
+display_name = "Épée rouillée"
+description = "Une lame simple qui renforce les attaques."
+slot_family = 0
+rarity = 0
+resonance_cost = 2
+power = 1
+sell_value = 2

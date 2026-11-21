@@ -1,0 +1,29 @@
+[gd_scene load_steps=8 format=3 uid="uid://3l12qn53phec"]
+
+[ext_resource type="PackedScene" uid="uid://bnav4ies64nur" path="res://scenes/world/test_room/TestRoom.tscn" id="1_room"]
+[ext_resource type="Script" uid="uid://b6qnkwwsgbso3" path="res://scripts/system/GameResolutionScaler.gd" id="2_resolution"]
+[ext_resource type="Script" uid="uid://cjtiucpfws4gu" path="res://scripts/save/SaveGame.gd" id="3_save_game"]
+[ext_resource type="Script" uid="uid://byr2bbox7ihwm" path="res://scenes/main/SaveController.gd" id="4_save_controller"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SaveIndicator.tscn" id="5_save_indicator"]
+[ext_resource type="PackedScene" uid="uid://2xpw3i2pg1k6" path="res://scenes/ui/TitleScreen.tscn" id="6_title_screen"]
+[ext_resource type="Script" uid="uid://dqubep8hd7ybo" path="res://scenes/main/TitleScreenController.gd" id="7_title_controller"]
+
+[node name="Game" type="Node"]
+script = ExtResource("2_resolution")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="TestRoom" parent="World" instance=ExtResource("1_room")]
+
+[node name="SaveGame" type="Node" parent="."]
+script = ExtResource("3_save_game")
+
+[node name="SaveIndicator" parent="." instance=ExtResource("5_save_indicator")]
+
+[node name="SaveController" type="Node" parent="."]
+script = ExtResource("4_save_controller")
+
+[node name="TitleScreen" parent="." instance=ExtResource("6_title_screen")]
+
+[node name="TitleScreenController" type="Node" parent="."]
+script = ExtResource("7_title_controller")
