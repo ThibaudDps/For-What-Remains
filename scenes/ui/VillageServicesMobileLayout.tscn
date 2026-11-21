@@ -143,6 +143,12 @@ theme_type_variation = &"HelperText"
 theme_override_font_sizes/font_size = 13
 text = "Révélez la nature des Artéfacts."
 
+[node name="UnidentifiedSlot" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent" instance=ExtResource("4_slot")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+
 [node name="IdentificationActions" type="HBoxContainer" parent="Panel/Padding/Layout/Pages/ArchivistPage/ArchivistBody/IdentificationContent" unique_id=1669584446]
 layout_mode = 2
 theme_override_constants/separation = 10

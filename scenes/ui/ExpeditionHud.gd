@@ -52,6 +52,8 @@ func bind_layout() -> void:
 	bottom_actions = responsive_root.get_active_node(&"BottomActions") as Control
 	for button in [log_button, bag_button, continue_button, primary_button]:
 		UI_BUTTON_STYLES.apply(button)
+		# Un bouton tactile du HUD ne garde pas le focus clavier : Espace (dash) ne doit pas le réactiver.
+		button.focus_mode = Control.FOCUS_NONE
 	_apply_menu_button_style()
 	var log_action := _on_log_pressed as Callable
 	var bag_action := _on_bag_pressed as Callable

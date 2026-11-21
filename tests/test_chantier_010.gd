@@ -174,6 +174,7 @@ func run_tests() -> void:
 	room.hud.set_context(ExpeditionHud.Context.EXPLORATION)
 	check(is_equal_approx(room.hud.location_hide_timer.wait_time, 3.0) and room.hud.location_container.visible, "Zone titles start visible with a three-second timer")
 	room.hud._on_location_hide_timer_timeout()
+	await create_timer(1.5).timeout  # fondu de 1,2 s avant masquage
 	check(not room.hud.location_container.visible, "Zone titles disappear when their three-second timer ends")
 	room.set_village_stations_enabled(false)
 	check(not archivist_station.visible and not archivist_station.monitoring, "Village stations stay disabled during an expedition")

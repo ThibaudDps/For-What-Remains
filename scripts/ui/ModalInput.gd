@@ -47,7 +47,11 @@ static func dismiss_from_interact(
 	viewport: Viewport,
 	close_action: Callable
 ) -> bool:
-	if not dimmer.visible or (not event.is_action_pressed("ui_cancel") and not is_escape_press(event)):
+	if not dimmer.visible or (
+		not event.is_action_pressed("ui_cancel")
+		and not event.is_action_pressed("interact")
+		and not is_escape_press(event)
+	):
 		return false
 	close_action.call()
 	viewport.set_input_as_handled()
