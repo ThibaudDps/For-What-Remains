@@ -108,6 +108,7 @@ func enter_hub(was_safe: bool) -> void:
 
 
 func setup_hub() -> void:
+	HitStop.reset()
 	player.cancel_touch_input()
 	village_services.close_services()
 	artifact_inventory.close_inventory()
@@ -162,6 +163,9 @@ func on_explore_requested() -> void:
 
 
 func begin_exploration() -> void:
+	# Garde-fou : un arrêt sur image en cours ne doit jamais survivre à un changement de contexte,
+	# sinon tout le jeu resterait au ralenti.
+	HitStop.reset()
 	player.cancel_touch_input()
 	village_services.close_services()
 	artifact_inventory.close_inventory()

@@ -2,7 +2,10 @@ class_name CameraShake
 extends Camera2D
 
 @export_range(0.5, 20.0, 0.1) var dash_smoothing_speed := 2.0
-@export_range(1.0, 3.0, 0.05) var mobile_world_zoom := 1.5
+## Zoom du monde. En dessous de 1 la caméra recule : on voit plus loin, les silhouettes
+## rapetissent et les secousses d'impact portent davantage.
+@export_range(0.4, 3.0, 0.05) var mobile_world_zoom := 1.1
+@export_range(0.4, 3.0, 0.05) var desktop_world_zoom := 0.8
 
 var last_shake_strength := 0.0
 var _shake_strength := 0.0
@@ -29,7 +32,7 @@ func refresh_world_zoom() -> void:
 
 
 func get_world_zoom_for_size(frame_size: Vector2) -> Vector2:
-	var scale_factor := mobile_world_zoom if GameResolutionScaler.is_portrait_size(Vector2i(frame_size)) else 1.0
+	var scale_factor := mobile_world_zoom if GameResolutionScaler.is_portrait_size(Vector2i(frame_size)) else desktop_world_zoom
 	return Vector2.ONE * scale_factor
 
 

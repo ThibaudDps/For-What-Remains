@@ -6,7 +6,19 @@ signal super_charge_changed(current_charge: int, max_charge: int)
 signal memory_pearl_count_changed(current_count: int)
 signal died
 
+## Vitesse de course, atteinte avec Maj au clavier ou en poussant le joystick à fond.
 @export_range(0.0, 1000.0, 1.0) var move_speed: float = 240.0
+## Vitesse de marche : l'allure par défaut, posée, d'où part toute accélération.
+@export_range(0.0, 1000.0, 1.0) var walk_speed: float = 132.0
+## Au toucher, pousser le joystick au-delà de ce seuil déclenche la course.
+@export_range(0.3, 1.0, 0.05) var touch_run_threshold: float = 0.82
+## Accélération au démarrage, plus basse : le personnage se met en marche, il ne jaillit pas.
+@export_range(0.0, 10000.0, 10.0) var start_acceleration: float = 620.0
+## Très court temps de mise en marche, à chaque départ depuis l'arrêt. Le corps s'ébranle
+## avant d'avancer. Au-delà de ~0,15 s la commande paraît molle : garder cela discret.
+@export_range(0.0, 0.3, 0.01) var movement_startup_delay: float = 0.09
+## Part de la vitesse conservée pendant la mise en marche : un filet d'avance, pas un blocage.
+@export_range(0.0, 0.5, 0.01) var movement_startup_speed_ratio: float = 0.12
 @export_range(0.0, 10000.0, 10.0) var acceleration: float = 1800.0
 @export_range(0.0, 10000.0, 10.0) var deceleration: float = 2200.0
 @export_range(0.0, 2000.0, 1.0) var dash_speed: float = 600.0
@@ -23,6 +35,11 @@ signal died
 @export_range(0.0, 1.0, 0.01) var attack_stun_duration: float = 0.1
 @export_range(0.01, 1.0, 0.01) var attack_duration: float = 0.12
 @export_range(0.1, 2.0, 0.05) var attack_cooldown: float = 0.35
+## Enchaînement à trois temps : taille, revers, estoc. Le troisième coup change de nature.
+## Allonge du coup d'estoc par rapport à la portée de base.
+@export_range(1.0, 2.0, 0.05) var pierce_range_multiplier: float = 1.25
+## Au-delà de ce délai sans frapper, l'enchaînement repart du premier temps.
+@export_range(0.2, 3.0, 0.05) var combo_reset_delay: float = 0.8
 @export_range(1, 10, 1) var max_super_charge: int = 5
 @export_range(1, 20, 1) var super_damage: int = 3
 @export_range(40.0, 400.0, 5.0) var super_radius: float = 180.0
@@ -31,13 +48,18 @@ signal died
 @export_range(0.0, 2.0, 0.05) var super_stun_duration: float = 0.8
 @export_range(0.0, 1.0, 0.05) var super_charge_move_multiplier: float = 0.5
 @export_range(0.0, 500.0, 5.0) var attack_recoil_force: float = 130.0
+## Recul encaissé par le joueur lui-même à chaque coup porté : le bras part, le corps suit.
+## Purement visuel. Déplacer le corps ferait sortir le joueur de sa propre portée d'attaque
+## à force de frapper, et la cible finirait par lui échapper.
+@export_range(0.0, 40.0, 0.5) var attack_self_kickback: float = 7.0
+@export_range(0.05, 0.6, 0.01) var self_kickback_duration: float = 0.12
 @export_range(0.0, 500.0, 5.0) var dash_recoil_force: float = 220.0
 @export_range(0.0, 800.0, 5.0) var super_recoil_force: float = 380.0
 @export_range(0.0, 1.0, 0.01) var critical_recoil_chance: float = 0.18
-@export_range(1.0, 4.0, 0.1) var critical_recoil_multiplier: float = 2.0
+@export_range(1.0, 6.0, 0.1) var critical_recoil_multiplier: float = 3.2
 @export_range(0.1, 3.0, 0.05) var death_animation_duration := 0.85
 
-@onready var attack_visual: Node2D = $AttackVisual
+@onready var attack_visual: AttackSlashVisual = $AttackVisual
 @onready var super_attack_visual: SuperAttackVisual = $SuperAttackVisual
 @onready var super_glow_visual: SuperGlowVisual = $SuperGlowVisual
 @onready var camera_shake: CameraShake = $Camera2D
@@ -68,12 +90,29 @@ var _base_attack_damage := 1
 var _base_attack_cooldown := 0.35
 var _base_max_health := 3
 var _is_defeated := false
+var _kickback_offset := Vector2.ZERO
+var _kickback_time_remaining := 0.0
+var _kickback_visuals: Array[Node2D] = []
+var _kickback_base_positions: Array[Vector2] = []
+var _movement_is_touch := false
+var _startup_time_remaining := 0.0
+var _combo_index := 0
+var _combo_time_remaining := 0.0
+var _had_movement_intent := false
 var _touch_movement_intent := Vector2.ZERO
 var _touch_super_pressed := false
 var _touch_super_pending := false
 
 
+func _collect_kickback_visuals() -> void:
+	for child in get_children():
+		if child is Polygon2D:
+			_kickback_visuals.append(child)
+			_kickback_base_positions.append((child as Node2D).position)
+
+
 func _ready() -> void:
+	_collect_kickback_visuals()
 	_base_modulate = modulate
 	_base_attack_damage = attack_damage
 	_base_attack_cooldown = attack_cooldown
@@ -94,6 +133,9 @@ func _physics_process(delta: float) -> void:
 	_invincibility_time_remaining = maxf(_invincibility_time_remaining - delta, 0.0)
 	_attack_time_remaining = maxf(_attack_time_remaining - delta, 0.0)
 	_attack_cooldown_remaining = maxf(_attack_cooldown_remaining - delta, 0.0)
+	_combo_time_remaining = maxf(_combo_time_remaining - delta, 0.0)
+	if _combo_time_remaining <= 0.0:
+		_combo_index = 0
 	update_super_attack(delta)
 
 	if was_dashing and not is_dashing():
@@ -105,6 +147,7 @@ func _physics_process(delta: float) -> void:
 	var movement_intent := get_movement_intent()
 	if not movement_intent.is_zero_approx():
 		_last_move_direction = movement_intent.normalized()
+	_update_movement_startup(movement_intent, delta)
 
 	if Input.is_action_just_pressed("super_attack") and can_start_super_attack():
 		start_super_charge()
@@ -119,9 +162,13 @@ func _physics_process(delta: float) -> void:
 		velocity = _dash_direction * dash_speed
 	else:
 		var movement_multiplier := super_charge_move_multiplier if _is_super_charging else 1.0
-		var target_velocity := movement_intent * move_speed * movement_multiplier
-		var velocity_change := acceleration if not movement_intent.is_zero_approx() else deceleration
+		var target_velocity := movement_intent * get_current_move_speed() * movement_multiplier
+		if is_starting_to_move():
+			target_velocity *= movement_startup_speed_ratio
+		var velocity_change := get_acceleration_for_speed() if not movement_intent.is_zero_approx() else deceleration
 		velocity = velocity.move_toward(target_velocity, velocity_change * delta)
+
+	_advance_self_kickback(delta)
 
 	move_and_slide()
 	if is_dashing():
@@ -135,7 +182,68 @@ func get_movement_intent() -> Vector2:
 		"move_up",
 		"move_down"
 	)
-	return _touch_movement_intent if _touch_movement_intent.length_squared() > desktop_intent.length_squared() else desktop_intent
+	_movement_is_touch = _touch_movement_intent.length_squared() > desktop_intent.length_squared()
+	return _touch_movement_intent if _movement_is_touch else desktop_intent
+
+
+## Le temps de mise en marche ne se déclenche qu'au départ depuis un vrai arrêt :
+## relâcher puis reprendre la direction en plein mouvement ne doit rien coller.
+func _update_movement_startup(movement_intent: Vector2, delta: float) -> void:
+	var has_intent := not movement_intent.is_zero_approx()
+	if has_intent and not _had_movement_intent and velocity.length() < walk_speed * 0.2:
+		_startup_time_remaining = movement_startup_delay
+	if not has_intent or is_dashing():
+		_startup_time_remaining = 0.0
+	else:
+		_startup_time_remaining = maxf(_startup_time_remaining - delta, 0.0)
+	_had_movement_intent = has_intent
+
+
+func is_starting_to_move() -> bool:
+	return _startup_time_remaining > 0.0
+
+
+## Marche par défaut. On court avec Maj au clavier, ou en poussant le joystick à fond :
+## au doigt, l'amplitude du geste décide de l'allure.
+func wants_to_run() -> bool:
+	if _movement_is_touch:
+		return _touch_movement_intent.length() > touch_run_threshold
+	return Input.is_action_pressed("sprint")
+
+
+func get_current_move_speed() -> float:
+	return move_speed if wants_to_run() else walk_speed
+
+
+## Le démarrage est plus mou que la relance : on sent le corps se mettre en route.
+func get_acceleration_for_speed() -> float:
+	var ratio := clampf(velocity.length() / maxf(walk_speed, 1.0), 0.0, 1.0)
+	return lerpf(start_acceleration, acceleration, ratio)
+
+
+## Secousse de recul du joueur, opposée au coup porté. Appliquée aux visuels seuls.
+func apply_self_kickback(direction: Vector2, force: float) -> void:
+	if force <= 0.0 or direction.is_zero_approx():
+		return
+	_kickback_offset = -direction.normalized() * force
+	_kickback_time_remaining = self_kickback_duration
+	_apply_kickback_offset(1.0)
+
+
+func _advance_self_kickback(delta: float) -> void:
+	if _kickback_time_remaining <= 0.0:
+		return
+	_kickback_time_remaining = maxf(_kickback_time_remaining - delta, 0.0)
+	_apply_kickback_offset(_kickback_time_remaining / maxf(self_kickback_duration, 0.001))
+
+
+func _apply_kickback_offset(ratio: float) -> void:
+	for index in _kickback_visuals.size():
+		_kickback_visuals[index].position = _kickback_base_positions[index] + _kickback_offset * ratio
+
+
+func is_kicking_back() -> bool:
+	return _kickback_time_remaining > 0.0
 
 
 func set_touch_movement_intent(intent: Vector2) -> void:
@@ -291,9 +399,20 @@ func try_auto_attack() -> void:
 		start_attack(nearest_enemy)
 
 
+## Nature du prochain coup. Les deux premiers temps tranchent, le troisième perce.
+func get_next_attack_form() -> AttackSlashVisual.Form:
+	return AttackSlashVisual.Form.PIERCE if _combo_index == 2 else AttackSlashVisual.Form.SLASH
+
+
+## L'estoc va chercher plus loin : la portée doit suivre le geste, sinon le coup
+## se déclenche sur une cible que le visuel dépasse largement.
+func get_attack_range_for_form(form: AttackSlashVisual.Form) -> float:
+	return attack_range * (pierce_range_multiplier if form == AttackSlashVisual.Form.PIERCE else 1.0)
+
+
 func find_nearest_enemy_in_range() -> EnemyBasic:
 	var nearest_enemy: EnemyBasic
-	var nearest_distance := attack_range
+	var nearest_distance := get_attack_range_for_form(get_next_attack_form())
 
 	for node in get_tree().get_nodes_in_group("enemies"):
 		if node is EnemyBasic:
@@ -309,10 +428,12 @@ func find_nearest_enemy_in_range() -> EnemyBasic:
 func start_attack(target: EnemyBasic = null, requested_direction := Vector2.ZERO) -> void:
 	if not can_attack():
 		return
+	var form := get_next_attack_form()
+	var reach := get_attack_range_for_form(form)
 	var attack_direction := requested_direction.normalized()
 	if is_instance_valid(target):
 		var offset: Vector2 = target.global_position - global_position
-		if offset.length() > attack_range:
+		if offset.length() > reach:
 			return
 		attack_direction = offset.normalized()
 	if attack_direction.is_zero_approx():
@@ -320,17 +441,34 @@ func start_attack(target: EnemyBasic = null, requested_direction := Vector2.ZERO
 
 	_attack_time_remaining = attack_duration
 	_attack_cooldown_remaining = attack_cooldown
-	attack_visual.position = attack_direction * (attack_range * 0.55)
+	_combo_index = (_combo_index + 1) % 3
+	_combo_time_remaining = combo_reset_delay
+	attack_visual.position = attack_direction * (reach * 0.55)
 	attack_visual.rotation = attack_direction.angle()
-	attack_visual.visible = true
-	var hit_landed := damage_enemy(target, attack_damage) if is_instance_valid(target) else false
-	last_attack_had_critical_recoil = hit_landed and randf() < critical_recoil_chance
+	last_attack_had_critical_recoil = randf() < critical_recoil_chance
+	var hit_landed := damage_enemy(target, attack_damage, attack_direction, last_attack_had_critical_recoil) if is_instance_valid(target) else false
+	last_attack_had_critical_recoil = hit_landed and last_attack_had_critical_recoil
+	# La tranche est jouée après le coup : sa forme raconte ce qui vient de se passer.
+	var was_lethal_hit := hit_landed and (not is_instance_valid(target) or target.current_health == 0)
+	attack_visual.play(attack_duration, hit_landed, last_attack_had_critical_recoil, was_lethal_hit, form)
+	var is_pierce := form == AttackSlashVisual.Form.PIERCE
 	if hit_landed:
-		camera_shake.shake(3.5 if last_attack_had_critical_recoil else 2.0, 0.12 if last_attack_had_critical_recoil else 0.1)
+		var kickback := attack_self_kickback * (critical_recoil_multiplier * 0.5 if last_attack_had_critical_recoil else 1.0)
+		if is_pierce:
+			kickback *= 1.4
+		apply_self_kickback(attack_direction, kickback)
+		var shake_strength := 11.0 if last_attack_had_critical_recoil else 4.0
+		var shake_duration := 0.26 if last_attack_had_critical_recoil else 0.12
+		if is_pierce:
+			shake_strength *= 1.5
+			shake_duration += 0.04
+		camera_shake.shake(shake_strength, shake_duration)
 	if hit_landed and is_instance_valid(target) and target.current_health > 0:
 		var recoil_force := attack_recoil_force * (critical_recoil_multiplier if last_attack_had_critical_recoil else 1.0)
-		target.apply_recoil(attack_direction, recoil_force, 0.16 if last_attack_had_critical_recoil else 0.12)
-		target.apply_stun(attack_stun_duration)
+		if is_pierce:
+			recoil_force *= 1.6
+		target.apply_recoil(attack_direction, recoil_force, 0.26 if last_attack_had_critical_recoil else 0.12)
+		target.apply_stun(attack_stun_duration * (1.5 if is_pierce else 1.0))
 
 
 func start_dash(direction: Vector2) -> void:
@@ -361,19 +499,35 @@ func try_dash_impact() -> void:
 			continue
 
 		_dash_hit_targets.append(enemy_id)
-		var hit_landed := damage_enemy(enemy, dash_impact_damage)
+		var hit_landed := damage_enemy(enemy, dash_impact_damage, _dash_direction)
 		if hit_landed:
-			camera_shake.shake(4.0, 0.14)
+			camera_shake.shake(7.0, 0.16)
 		if hit_landed and enemy.current_health > 0:
 			enemy.apply_recoil(_dash_direction, dash_recoil_force, 0.18)
 			enemy.apply_stun(dash_stun_duration)
 
 
-func damage_enemy(enemy: EnemyBasic, damage: int) -> bool:
+## Point de passage unique de tous les dégâts infligés : c'est ici que se jouent
+## l'arrêt sur image et l'orientation de l'éclat d'impact.
+func damage_enemy(enemy: EnemyBasic, damage: int, hit_direction := Vector2.ZERO, critical := false) -> bool:
 	if not is_instance_valid(enemy) or enemy.current_health <= 0:
 		return false
 
+	var direction := hit_direction
+	if direction.is_zero_approx():
+		direction = global_position.direction_to(enemy.global_position)
+	enemy.set_hit_direction(direction)
+	var was_lethal := enemy.current_health <= damage
 	var damaged := enemy.take_damage(damage)
+	if damaged:
+		var freeze_duration := HitStop.LIGHT
+		if was_lethal:
+			freeze_duration = HitStop.BRUTAL if enemy.last_death_was_brutal else HitStop.HEAVY
+		elif critical:
+			freeze_duration = HitStop.CRITICAL
+		HitStop.freeze(get_tree(), freeze_duration)
+		if was_lethal and enemy.last_death_was_brutal:
+			camera_shake.shake(18.0, 0.34)
 	if damaged and enemy.current_health == 0:
 		expedition_state.register_enemy_defeat()
 		add_super_charge(1)
@@ -431,7 +585,7 @@ func release_super_attack() -> void:
 	super_charge_changed.emit(current_super_charge, max_super_charge)
 	super_glow_visual.set_charge(current_super_charge, max_super_charge)
 	super_attack_visual.begin_release()
-	camera_shake.shake(14.0, 0.38)
+	camera_shake.shake(22.0, 0.42)
 
 	for node in get_tree().get_nodes_in_group("enemies"):
 		if not node is EnemyBasic:
@@ -439,7 +593,7 @@ func release_super_attack() -> void:
 		var enemy := node as EnemyBasic
 		if global_position.distance_to(enemy.global_position) > super_radius:
 			continue
-		var hit_landed := damage_enemy(enemy, super_damage)
+		var hit_landed := damage_enemy(enemy, super_damage, global_position.direction_to(enemy.global_position))
 		if hit_landed and enemy.current_health > 0:
 			enemy.apply_recoil(global_position.direction_to(enemy.global_position), super_recoil_force, 0.3)
 			enemy.apply_stun(super_stun_duration)
