@@ -68,7 +68,7 @@ static func generate(request: ZoneRequest) -> ZonePlan:
 
 
 static func get_normal_enemy_count(strate: int) -> int:
-	return 2 + ceili(float(maxi(strate, 1)) / 2.0)
+	return 5 + ceili(float(maxi(strate, 1)) * 0.75)
 
 
 static func get_normal_enemy_health(strate: int) -> int:
@@ -89,11 +89,44 @@ static func _add_ground_tiles(plan: ZonePlan, random: RandomNumberGenerator) -> 
 	var half_size := plan.request.size / 2
 	for y in range(-half_size.y, plan.request.size.y - half_size.y):
 		for x in range(-half_size.x, plan.request.size.x - half_size.x):
-			var roll := random.randf()
-			var variant := 0
-			if roll > 0.92:
-				variant = random.randi_range(1, 3)
-			plan.add_tile(ZonePlan.TileKind.GROUND, Vector2i(x, y), variant)
+			plan.add_tile(ZonePlan.TileKind.GROUND, Vector2i(x, y), _ground_variant(x, y, plan.request.seed))
+
+
+## Bruit cohérent bon marché : une valeur par nœud de grille, interpolée entre les nœuds.
+## Un simple tirage par case donne un grésillement uniforme ; en interpolant, les nuances
+## se regroupent en plaques et le sol cesse d'avoir l'air semé au hasard.
+static func _value_noise(x: float, y: float, seed_value: int, scale: float) -> float:
+	var sx := x / scale
+	var sy := y / scale
+	var x0 := floori(sx)
+	var y0 := floori(sy)
+	var fx := sx - float(x0)
+	var fy := sy - float(y0)
+	# Lissage : les transitions entre plaques deviennent douces au lieu d'être anguleuses.
+	fx = fx * fx * (3.0 - 2.0 * fx)
+	fy = fy * fy * (3.0 - 2.0 * fy)
+	var top := lerpf(_hash_cell(x0, y0, seed_value), _hash_cell(x0 + 1, y0, seed_value), fx)
+	var bottom := lerpf(_hash_cell(x0, y0 + 1, seed_value), _hash_cell(x0 + 1, y0 + 1, seed_value), fx)
+	return lerpf(top, bottom, fy)
+
+
+static func _hash_cell(x: int, y: int, seed_value: int) -> float:
+	var h := (x * 374761393 + y * 668265263 + seed_value * 1442695040888963407) & 0x7FFFFFFF
+	h = (h ^ (h >> 13)) * 1274126177
+	return float((h ^ (h >> 16)) & 0xFFFF) / 65535.0
+
+
+## Choix de la dalle de sol. Deux échelles de bruit se superposent : de larges plaques
+## de teinte, puis de petites irrégularités, pour un sol qui respire sans bruit de fond.
+static func _ground_variant(x: int, y: int, seed_value: int) -> int:
+	var broad := _value_noise(float(x), float(y), seed_value, 7.0)
+	var fine := _value_noise(float(x), float(y), seed_value + 911, 2.3)
+	var blended := broad * 0.72 + fine * 0.28
+	if blended > 0.78:
+		return 4 + int(fine * 3.0) % 4
+	if blended > 0.46:
+		return 1 + int(fine * 3.0) % 3
+	return 0
 
 
 static func _add_decor_patch(

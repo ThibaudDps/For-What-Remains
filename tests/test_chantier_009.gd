@@ -37,9 +37,9 @@ func run_tests() -> void:
 	)
 	check(first_request.size == Vector2i(40, 24), "the Region defines a forty-by-twenty-four tile grid")
 	check(ground_tiles.size() == 40 * 24, "the abstract plan covers every ground cell")
-	check(first_plan.count_spawns(ZonePlan.SpawnKind.ENEMY) == 3, "Strate 1 starts with three normal enemies")
+	check(first_plan.count_spawns(ZonePlan.SpawnKind.ENEMY) == 6, "Strate 1 starts with six normal enemies")
 	check(first_plan.spawns.filter(func(spawn: Dictionary) -> bool: return spawn.kind == ZonePlan.SpawnKind.ENEMY).all(func(spawn: Dictionary) -> bool: return spawn.health == 1), "Strate 1 normal enemies have one health point")
-	check(first_plan.count_enemy_spawns() == 3, "the first difficulty tier counts every planned enemy")
+	check(first_plan.count_enemy_spawns() == 6, "the first difficulty tier counts every planned enemy")
 	check(first_plan.count_spawns(ZonePlan.SpawnKind.MEMORY_PEARL) == 5, "Zone 1 plans its Memory Pearl placements")
 	check(first_plan.count_spawns(ZonePlan.SpawnKind.EXIT) == 1, "the abstract plan reserves one Zone exit")
 
@@ -55,14 +55,14 @@ func run_tests() -> void:
 	var second_strate_normals := second_strate_plan.spawns.filter(
 		func(spawn: Dictionary) -> bool: return spawn.kind == ZonePlan.SpawnKind.ENEMY
 	)
-	check(second_strate_normals.size() == 3 and second_strate_normals.all(func(spawn: Dictionary) -> bool: return spawn.health == 1), "Strate 2 keeps three one-health normal enemies")
-	check(second_strate_plan.count_spawns(ZonePlan.SpawnKind.ENEMY_RANGED) == 1 and second_strate_plan.count_enemy_spawns() == 4, "Strate 2 introduces one ranged enemy")
+	check(second_strate_normals.size() == 7 and second_strate_normals.all(func(spawn: Dictionary) -> bool: return spawn.health == 1), "Strate 2 keeps seven one-health normal enemies")
+	check(second_strate_plan.count_spawns(ZonePlan.SpawnKind.ENEMY_RANGED) == 1 and second_strate_plan.count_enemy_spawns() == 8, "Strate 2 introduces one ranged enemy")
 	var third_strate_request := ZoneRequest.from_world(fragment, region, 7)
 	var third_strate_plan := ZoneGenerator.generate(third_strate_request)
 	var third_strate_normals := third_strate_plan.spawns.filter(
 		func(spawn: Dictionary) -> bool: return spawn.kind == ZonePlan.SpawnKind.ENEMY
 	)
-	check(third_strate_normals.size() == 4 and third_strate_normals.all(func(spawn: Dictionary) -> bool: return spawn.health == 2), "Strate 3 strengthens four normal enemies to two health")
+	check(third_strate_normals.size() == 8 and third_strate_normals.all(func(spawn: Dictionary) -> bool: return spawn.health == 2), "Strate 3 strengthens eight normal enemies to two health")
 	check(third_strate_plan.count_spawns(ZonePlan.SpawnKind.ENEMY_RANGED) == 1 and third_strate_plan.count_spawns(ZonePlan.SpawnKind.ENEMY_TANK) == 1, "Strate 3 combines normal, ranged and tank enemies")
 	state.finish_expedition(true, 0, 0)
 	check(state.last_run_zone_index == 4 and state.last_run_strate == 2, "the completed run remembers its exact Zone and Strate")
@@ -88,9 +88,13 @@ func run_tests() -> void:
 	check(room.current_zone_plan.bounds.size == Vector2(1280, 768), "the rendered Zone restores the larger exploration area")
 	var dark_void := room.get_node("DarkVoid") as Polygon2D
 	check(dark_void.z_index < room.zone_renderer.ground_layer.z_index and dark_void.color.r < 0.1, "dark void remains visible beyond the generated ground")
-	check(get_nodes_in_group("enemies").size() == 3, "the placeholder renderer creates the harder first encounter")
+	check(get_nodes_in_group("enemies").size() == room.zone_renderer.initial_enemy_wave, "the Zone opens on a first wave instead of a full board")
+	check(room.zone_renderer.get_pending_enemy_count() == 6 - room.zone_renderer.initial_enemy_wave, "the rest of the encounter waits to surface")
+	room.zone_renderer.release_all_pending_enemies()
+	await physics_frame
+	check(get_nodes_in_group("enemies").size() == 6, "the placeholder renderer creates the harder first encounter")
 	check(get_nodes_in_group("enemies").all(func(enemy: EnemyBasic) -> bool: return enemy.max_health == 1 and enemy.current_health == 1), "rendered Strate 1 enemies have one health point")
-	check(room.player.expedition_state.required_enemy_defeats == 3, "Zone completion counts the complete encounter")
+	check(room.player.expedition_state.required_enemy_defeats == 6, "Zone completion counts the complete encounter")
 	check(not room.hud.continue_button.visible, "CONTINUER stays hidden while enemies remain")
 	for index in room.player.expedition_state.required_enemy_defeats:
 		room.player.expedition_state.register_enemy_defeat()
@@ -99,10 +103,13 @@ func run_tests() -> void:
 	room.hud.continue_button.pressed.emit()
 	check(room.hud.zone_label.text == "ZONE 2 — STRATE 1", "CONTINUER advances the expedition location")
 	check(room.current_zone_plan.get_signature() != first_signature, "the next Zone replaces the active plan")
-	check(get_nodes_in_group("enemies").size() == 3, "Zone 2 remains in the harder first Strate tier")
+	room.zone_renderer.release_all_pending_enemies()
+	await physics_frame
+	check(get_nodes_in_group("enemies").size() == 6, "Zone 2 remains in the harder first Strate tier")
 	check(not room.hud.continue_button.visible, "the next Zone must be cleaned independently")
 
 	room.zone_renderer.render_zone(second_strate_plan)
+	room.zone_renderer.release_all_pending_enemies()
 	await physics_frame
 	var ranged_enemies := get_nodes_in_group("enemies").filter(func(enemy: Node) -> bool: return enemy is EnemyRanged)
 	check(ranged_enemies.size() == 1 and (ranged_enemies[0] as EnemyRanged).max_health == 2, "the renderer creates the two-health ranged enemy")
@@ -121,6 +128,7 @@ func run_tests() -> void:
 	check(room.player.current_health == room.player.max_health - 1 and not is_instance_valid(projectiles[0]), "the ranged projectile reaches and damages the player")
 
 	room.zone_renderer.render_zone(third_strate_plan)
+	room.zone_renderer.release_all_pending_enemies()
 	await physics_frame
 	var tanks := room.zone_renderer.runtime_objects.get_children().filter(func(child: Node) -> bool: return child.name == "EnemyTank")
 	check(tanks.size() == 1 and (tanks[0] as EnemyBasic).max_health == 5, "the renderer creates the slow five-health tank")

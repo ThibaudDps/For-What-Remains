@@ -153,67 +153,64 @@ Un prototype satisfaisant démontre que :
 
 # 2. Boucle de jeu et structure
 
-## 2.1 Boucle principale **[CANON]**
+## 2.1 Boucle principale **[CANON — 2026-11-24]**
 
 1. Se préparer au Village.
-2. Commencer une expédition.
-3. Explorer des Zones à l'intérieur d'une Région d'un Fragment.
+2. Partir en expédition dans une **Région** : une seule plaine ouverte, sans salles ni chargements.
+3. Descendre **Strate par Strate** dans cette plaine. À chaque Strate, le **front de l'Oubli** avance et ronge le terrain ; combattre les vagues le repousse.
 4. Combattre, survivre, récupérer des Perles de mémoire, des Artéfacts et des équipements.
-5. Choisir entre l'extraction et la poursuite vers une profondeur supérieure.
-6. Sécuriser ce qui a été rapporté.
-7. Identifier, équiper, stocker, vendre ou améliorer.
-8. Repartir avec une construction différente ou plus puissante.
+5. À la fin de chaque Strate, le **compagnon de retour** apparaît un court instant : sécuriser tout le butin et rentrer, ou le laisser repartir et descendre plus profond.
+6. Au Village : identifier, équiper, stocker, vendre ou améliorer.
+7. Repartir : redescendre depuis la Strate 1, avec un équipement différent ou plus puissant.
 
-Chaque expédition pose quatre questions au joueur : *Jusqu'où puis-je aller ? Que puis-je rapporter ? Ma construction est-elle suffisante ? Qu'est-ce qu'Oblivion est en train d'effacer ?*
+Chaque expédition pose quatre questions au joueur : *Jusqu'où puis-je descendre ? Que puis-je rapporter avant de me dissoudre ? Mon équipement suffit-il ? Qu'est-ce que l'Oubli est en train d'effacer ?*
+
+> On ne repousse pas l'Oubli : on choisit ce qui reste. Le front gagne toujours. En le repoussant assez longtemps, on arrache un fragment qui devient permanent au Village.
 
 ## 2.2 Structure du monde **[CANON]**
 
 ```text
 Fragment
-└── Région
-    └── Zone
+└── Région (une plaine ouverte)
+    └── Strates (profondeurs successives de cette plaine)
 ```
 
 | Terme | Définition |
 |---|---|
 | **Fragment** | Morceau restant d'un monde séparé de sa dimension d'origine. Ni une ressource ni une monnaie : la survie brisée et partielle d'un monde plus vaste. Peut contenir plusieurs Régions. |
-| **Région** | Grand niveau, biome ou chapitre jouable à l'intérieur d'un Fragment. Possède une identité visuelle, une atmosphère, des familles d'ennemis, plusieurs Zones, des verrous de progression, un boss ou une conclusion propre. |
-| **Zone** | Plus petite unité jouable : exploration, combat, collecte, décision de progression. |
-| **Strate** | Niveau de profondeur, de danger ou d'intensité. Ce n'est **pas** une taille de lieu. Peut modifier la difficulté, les récompenses, la pression ennemie, l'influence d'Oblivion et l'effacement visuel ou narratif. |
+| **Région** | Le territoire d'une expédition : **une seule plaine ouverte et générée**, avec une identité visuelle, une atmosphère, des familles d'ennemis, un front de l'Oubli propre et un boss final. On ne charge jamais plus d'un terrain par expédition. |
+| **Strate** | Niveau de **profondeur et de difficulté** à l'intérieur de la Région, pas un lieu distinct. Descendre d'une Strate fait monter la pression ennemie, le butin, l'avancée du front et la corruption visuelle. |
+| **Zone** | *(Terme hérité du modèle salle-par-salle, abandonné le 2026-11-24. N'est plus une unité jouable. Subsiste dans le code — `ZoneGenerator`, `ZonePlan` — en attendant la refonte en plaine ouverte.)* |
 
-Une Région peut se terminer par un boss, une route verrouillée, un événement narratif, une bifurcation ou un jalon d'extraction.
+**Le front de l'Oubli.** Une ligne visible avance en continu depuis les bords et efface le terrain (tuiles noires) ; l'aire jouable rétrécit. Nettoyer une vague d'ennemis repousse le front, mais **chaque vague le repousse moins que la précédente** : on gagne du sursis, jamais la partie. Toucher le front n'est pas une dissolution immédiate — l'érosion s'emballe.
 
-## 2.3 Fin de Zone : continuer ou extraire **[CANON]**
+**Gain de terrain entre les runs.** Le recul du front est mémorisé par Région d'une expédition à l'autre. Repousser des Strates fait reculer le front durablement ; une dissolution ne punit pas davantage (le front reste où il était) ; l'Oubli le fait avancer un peu à chaque expédition, quoi qu'il arrive. On redescend toujours depuis la Strate 1 : l'acquis est au Village, jamais sur le terrain.
 
-Le choix de fin de Zone appartient au monde, pas à l'interface. Pas de modale, pas de boutons permanents dans le HUD.
+**Boss.** La dernière Strate d'une Région s'atteint en repoussant le front à sa limite sur plusieurs expéditions. L'Oubli y envoie son champion. Le vaincre reprend la Région pour de bon et ouvre la suivante. Les boss sont donc rares et signifiants.
 
-> L'extraction n'est pas un bouton : c'est quelqu'un qui est venu te chercher.
+## 2.3 Fin de Strate : rentrer ou descendre **[CANON — 2026-11-24]**
 
-**Continuer : la faille noire étoilée.**
-- Elle apparaît ou devient accessible quand la Zone est terminée.
-- Elle mène à une Zone ou une Strate plus profonde.
-- Le joueur choisit en dirigeant son personnage vers elle et en la franchissant. Aucune confirmation.
-- Elle est un signe visuel récurrent de la descente vers l'Oubli ; sa mise en scène gagne en intensité avec la profondeur.
-- Elle est une conséquence naturelle de l'instabilité des Fragments, pas un portail utilitaire. Sa nature exacte reste mystérieuse ; le joueur en apprend la fonction par l'expérience avant toute explication.
+Le choix appartient au monde, pas à l'interface. Pas de modale, pas de bouton CONTINUER, pas de portail.
 
-**Extraire : le compagnon d'extraction.**
-- Présence liée au Village, envoyée pour retrouver le protagoniste : petit compagnon, créature ou autre figure de transport. Forme et identité encore ouvertes.
-- Il n'apparaît pas après chaque Zone, mais à des paliers espacés (envisagé : toutes les trois ou quatre Zones, paramètre de playtest).
-- Le joueur lui confie ce qu'il transporte et rentre avec lui.
-- Il n'est pas un téléporteur abstrait. Si le joueur choisit la faille, il peut rester en retrait et le regarder partir : inquiétude, attachement, distance grandissante avec le Village. Cette scène passe par une animation, une posture ou un son discret, jamais par un dialogue obligatoire.
-- Il n'est pas assimilé au slot d'Écho équipable.
+> L'extraction n'est pas un bouton : c'est quelqu'un qui est venu te chercher, et qui ne t'attendra pas.
+
+**Le compagnon de retour.** À la fin de chaque Strate, une monture de retour liée au Village apparaît dans la plaine — un animal iconique, monture plutôt que créature abstraite (références : la secrète de Monster Hunter Wilds, un chocobo, un âne ; **identité à définir**). Le joueur le rejoint, monte, et **sécurise tout son butin en rentrant au Village**. C'est la seule extraction du jeu.
+
+**Sa fenêtre de départ.** Le compagnon ne reste qu'un court instant, puis **repart de lui-même**, par peur d'être pris par la corruption. Ce délai est la fenêtre de décision : il n'y a pas de compte à rebours affiché, c'est le compagnon qui s'éloigne et finit par disparaître. Une fois parti, il ne revient qu'à la fin de la Strate suivante.
+
+**Descendre.** Laisser le compagnon repartir, c'est choisir la profondeur : la Strate suivante s'enchaîne, plus dense, plus corrompue, front plus avancé. Aucune confirmation, aucun objet à franchir — le choix se fait en ne montant pas.
+
+**Pas de dons de fin de Strate.** La récompense d'une Strate franchie n'est pas un nouveau système de bonus : c'est le butin transporté, et le risque croissant de le perdre. Toute montée en puissance durable passe par le Village (identification, équipement, Résonance, améliorations).
 
 ```text
-Zone terminée
+Strate franchie
       ↓
-Faille noire étoilée disponible → continuer vers la profondeur
-
-À certains paliers :
-Faille → continuer
-Compagnon du Village → sécuriser le butin et rentrer
+Le compagnon apparaît un court instant
+   ├── le rejoindre → sécuriser tout le butin, retour au Village
+   └── le laisser partir → descendre d'une Strate (plus dur, plus corrompu)
 ```
 
-**État actuel [FAIT] :** le jeu utilise encore une fenêtre modale avec les actions EXPLORER, EXTRAIRE et CONTINUER. La faille et le compagnon ne sont pas implémentés.
+**État actuel [FAIT] :** le jeu utilise encore une fenêtre modale (EXPLORER / EXTRAIRE / CONTINUER) et une génération salle-par-salle. Le compagnon, le front de l'Oubli et la plaine ouverte ne sont pas implémentés — c'est le prochain chantier.
 
 ## 2.4 Le Village **[CANON]**
 

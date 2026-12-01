@@ -109,6 +109,10 @@ func enter_hub(was_safe: bool) -> void:
 
 func setup_hub() -> void:
 	HitStop.reset()
+	# Au Village on marche, et la caméra se resserre sur le personnage.
+	player.always_run = false
+	player.camera_shake.enter_hub_view()
+	set_world_post_enabled(false)
 	player.cancel_touch_input()
 	village_services.close_services()
 	artifact_inventory.close_inventory()
@@ -156,6 +160,59 @@ func _complete_death_return() -> void:
 	_death_transition_active = false
 
 
+## Toucher le mur du Village propose de partir : le bord de la zone devient la sortie,
+## au lieu d'une barrière muette. Le déclenchement est espacé par un délai, sinon longer
+## le mur rouvrirait la modale en boucle.
+@export var wall_departure_enabled := true
+@export_range(0.2, 5.0, 0.1) var wall_departure_cooldown := 1.2
+## Durée d'appui contre le mur avant que la modale s'ouvre. Un simple contact ne suffit pas :
+## sans ce délai, un dash ou une esquive dans le mur déclencherait un départ non voulu.
+@export_range(0.0, 2.0, 0.05) var wall_departure_hold := 0.4
+
+var _wall_departure_time_remaining := 0.0
+var _wall_contact_time := 0.0
+
+
+func _physics_process(delta: float) -> void:
+	_wall_departure_time_remaining = maxf(_wall_departure_time_remaining - delta, 0.0)
+	if not wall_departure_enabled or not is_player_pressing_hub_boundary():
+		_wall_contact_time = 0.0
+		return
+	_wall_contact_time += delta
+	if _wall_contact_time < wall_departure_hold or _wall_departure_time_remaining > 0.0:
+		return
+	_wall_contact_time = 0.0
+	_wall_departure_time_remaining = wall_departure_cooldown
+	on_explore_requested()
+
+
+## Le joueur s'appuie contre le mur du Village, en marchant et sans modale ouverte.
+func is_player_pressing_hub_boundary() -> bool:
+	if hud.current_context != ExpeditionHud.Context.HUB:
+		return false
+	if explore_choice.dimmer.visible or ModalInput.has_open_modal():
+		return false
+	if not is_instance_valid(player) or player.is_dashing():
+		return false
+	return is_player_touching_hub_boundary()
+
+
+func is_player_touching_hub_boundary() -> bool:
+	if not is_instance_valid(player) or not is_instance_valid(hub_boundary):
+		return false
+	for index in player.get_slide_collision_count():
+		if player.get_slide_collision(index).get_collider() == hub_boundary:
+			return true
+	return false
+
+
+## Le post-traitement n'habille que l'expédition : au Village on veut lire les étiquettes
+## et les menus sans grain ni flou par-dessus.
+func set_world_post_enabled(is_enabled: bool) -> void:
+	for node in get_tree().get_nodes_in_group(&"world_post"):
+		(node as WorldPost).enabled = is_enabled
+
+
 func on_explore_requested() -> void:
 	touch_controls.cancel_active_input()
 	artifact_inventory.close_inventory()
@@ -170,6 +227,10 @@ func begin_exploration() -> void:
 	village_services.close_services()
 	artifact_inventory.close_inventory()
 	artifact_inventory.set_interaction_enabled(false)
+	# En expédition on court en permanence, et l'arrivée se fait de très loin.
+	player.always_run = true
+	player.camera_shake.play_expedition_intro()
+	set_world_post_enabled(true)
 	player.expedition_state.start_expedition(player.memory_pearl_count)
 	player.health_bar.show()
 	hud.set_context(ExpeditionHud.Context.EXPLORATION)

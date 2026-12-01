@@ -147,8 +147,16 @@ func run_tests() -> void:
 	# --- Marche, course et recul du joueur ---
 	check(player.walk_speed < player.move_speed, "la marche est plus lente que la course")
 	check(player.start_acceleration < player.acceleration, "le démarrage est plus progressif que la relance")
+	player.always_run = false
 	check(is_equal_approx(player.get_current_move_speed(), player.walk_speed),
-		"sans commande de course, le joueur marche")
+		"au Village, sans commande de course, le joueur marche")
+
+	# En expédition on ne marche plus : on charge.
+	player.always_run = true
+	check(player.wants_to_run(), "en expédition le personnage court en permanence")
+	check(is_equal_approx(player.get_current_move_speed(), player.move_speed),
+		"la marche n'existe pas en expédition")
+	player.always_run = false
 	check(InputMap.has_action(&"sprint"), "une touche dédiée déclenche la course")
 
 	# Mise en marche : un très court temps mort au départ depuis l'arrêt.
@@ -200,6 +208,27 @@ func run_tests() -> void:
 		if child is ShearedRemains:
 			sheared += 1
 	check(sheared == 1, "une mise à mort brutale tranche la silhouette en deux")
+
+	# Variante : l'ennemi part entier dans le décor.
+	var flung := ENEMY_SCENE.instantiate() as EnemyBasic
+	flung.max_health = 1
+	flung.shear_chance = 0.0
+	flung.launch_chance = 1.0
+	flung.remove_from_group(&"enemies")
+	room.add_child(flung)
+	await physics_frame
+	flung.set_hit_direction(Vector2.RIGHT)
+	flung.take_damage(1)
+	await process_frame
+	var launched := 0
+	var still_sheared := 0
+	for child in room.get_children():
+		if child is LaunchedRemains:
+			launched += 1
+		elif child is ShearedRemains:
+			still_sheared += 1
+	check(launched == 1, "une mise à mort par projection envoie l'ennemi entier dans le décor")
+	check(still_sheared == 1, "projection et découpe ne surviennent jamais sur le même coup")
 	check(HitStop.BRUTAL > HitStop.HEAVY, "une mise à mort brutale suspend le temps plus longtemps")
 	var normal_enemy := ENEMY_SCENE.instantiate() as EnemyBasic
 	check(normal_enemy.shear_chance > 0.0 and normal_enemy.shear_chance < 0.5,
@@ -228,42 +257,34 @@ func run_tests() -> void:
 	check(slash._radius > normal_radius, "une mise à mort va au bout du geste")
 	slash.hide()
 
-	# --- Enchaînement : taille, revers, estoc ---
-	player.set_touch_movement_intent(Vector2.ZERO)
-	player._combo_index = 0
-	check(player.get_next_attack_form() == AttackSlashVisual.Form.SLASH, "le premier temps taille")
-	player._combo_index = 1
-	check(player.get_next_attack_form() == AttackSlashVisual.Form.SLASH, "le deuxième temps taille aussi, de l'autre côté")
-	player._combo_index = 2
-	check(player.get_next_attack_form() == AttackSlashVisual.Form.PIERCE, "le troisième temps perce")
+	# --- Nature des coups : tirage aléatoire, sans série répétitive ---
 	check(
 		player.get_attack_range_for_form(AttackSlashVisual.Form.PIERCE)
 		> player.get_attack_range_for_form(AttackSlashVisual.Form.SLASH),
 		"l'estoc va chercher plus loin que la taille"
 	)
+	# Le coup tiré doit rester le même tant qu'il n'est pas parti, sinon on viserait
+	# avec une allonge qui ne correspond pas au geste joué.
+	var pending := player.get_next_attack_form()
+	check(player.get_next_attack_form() == pending, "le coup à venir ne change pas entre deux lectures")
 
-	var combo_enemy := ENEMY_SCENE.instantiate() as EnemyBasic
-	combo_enemy.max_health = 30
-	combo_enemy.move_speed = 0.0
-	room.add_child(combo_enemy)
-	await physics_frame
-	combo_enemy.global_position = player.global_position + Vector2(50.0, 0.0)
-	player._combo_index = 0
-	player._attack_cooldown_remaining = 0.0
-	player.start_attack(combo_enemy, Vector2.RIGHT)
-	check(player._combo_index == 1, "frapper fait avancer l'enchaînement")
-	player._attack_cooldown_remaining = 0.0
-	player.start_attack(combo_enemy, Vector2.RIGHT)
-	player._attack_cooldown_remaining = 0.0
-	player.start_attack(combo_enemy, Vector2.RIGHT)
-	check(player._combo_index == 0, "l'enchaînement reboucle après le troisième temps")
-
-	# Cesser de frapper remet l'enchaînement à son début.
-	player._combo_index = 2
-	player._combo_time_remaining = 0.0
-	await physics_frame
-	check(player._combo_index == 0, "s'arrêter de frapper relance l'enchaînement au premier temps")
-	combo_enemy.queue_free()
+	var seen := {}
+	var longest_streak := 0
+	var current_streak := 0
+	var previous := -1
+	for i in 400:
+		var form := player.get_next_attack_form()
+		seen[form] = true
+		current_streak = current_streak + 1 if form == previous else 1
+		longest_streak = maxi(longest_streak, current_streak)
+		previous = form
+		player._consume_attack_form(form)
+	check(seen.size() == 2, "les deux natures de coup sortent au hasard")
+	check(longest_streak > 1, "le hasard laisse passer de courtes répétitions")
+	check(
+		longest_streak <= player.max_same_form_streak,
+		"aucune série ne dépasse la limite : pas d'enchaînement mécanique"
+	)
 
 	# La pointe d'estoc est plus longue et plus resserrée que la taille.
 	slash.play(0.12, true, false, false, AttackSlashVisual.Form.SLASH)
@@ -273,6 +294,63 @@ func run_tests() -> void:
 	check(slash._span < slash_span, "l'estoc est bien plus resserré que la taille")
 	check(slash._radius > slash_reach, "l'estoc porte plus loin que la taille")
 	slash.hide()
+
+	# --- Caméra : resserrée au Village, ouverture lointaine en expédition ---
+	var camera := player.camera_shake
+	check(camera.hub_zoom_multiplier > 1.0, "la caméra se rapproche au Village")
+	check(
+		camera.expedition_intro_zoom_multiplier > 1.0,
+		"l'expédition s'ouvre collée au personnage, plus près que la vue de jeu"
+	)
+	check(camera.expedition_intro_duration > 0.5, "le recul d'ouverture prend son temps")
+
+	camera.set_zoom_multiplier(1.0, 0.0)
+	var base_zoom := camera.zoom
+	camera.enter_hub_view(true)
+	check(camera.zoom > base_zoom, "la vue du Village est plus rapprochée que la vue de jeu")
+
+	camera.play_expedition_intro()
+	await process_frame
+	check(camera.zoom > base_zoom, "l'expédition démarre au plus près du personnage")
+	check(camera.is_zoom_moving(), "la caméra recule d'elle-même après l'ouverture")
+	await create_timer(camera.expedition_intro_duration + 0.4, true, false, true).timeout
+	check(
+		camera.zoom.is_equal_approx(base_zoom),
+		"le mouvement d'ouverture s'achève sur la vue de jeu normale"
+	)
+
+	# --- Butin : les ennemis abattus lâchent des perles, créditées aussitôt ---
+	check(player.pearls_per_kill > 0, "un ennemi abattu lâche au moins une perle")
+	var loot_enemy := ENEMY_SCENE.instantiate() as EnemyBasic
+	loot_enemy.max_health = 1
+	loot_enemy.shear_chance = 0.0
+	loot_enemy.launch_chance = 0.0
+	loot_enemy.remove_from_group(&"enemies")
+	room.add_child(loot_enemy)
+	await physics_frame
+	loot_enemy.global_position = player.global_position + Vector2(30.0, 0.0)
+	var pearls_before := player.memory_pearl_count
+	player.damage_enemy(loot_enemy, 5, Vector2.RIGHT)
+	check(
+		player.memory_pearl_count >= pearls_before + player.pearls_per_kill,
+		"les perles sont créditées sans ramassage"
+	)
+
+	# --- Surgissement : l'ennemi sort du sol avant d'être actif ---
+	var rising := ENEMY_SCENE.instantiate() as EnemyBasic
+	rising.max_health = 3
+	rising.remove_from_group(&"enemies")
+	room.add_child(rising)
+	rising.global_position = player.global_position + Vector2(200.0, 0.0)
+	rising.begin_emergence()
+	check(rising.is_emerging(), "un ennemi qui apparaît commence par surgir du sol")
+	check(not rising.take_damage(1), "un ennemi qui surgit ne peut pas encore être frappé")
+	check(rising.current_health == 3, "et n'a donc rien encaissé")
+	await create_timer(rising.emergence_duration + 0.3, true, false, true).timeout
+	await physics_frame
+	check(not rising.is_emerging(), "le surgissement se termine de lui-même")
+	check(rising.take_damage(1), "une fois sorti, l'ennemi encaisse normalement")
+	rising.queue_free()
 
 	HitStop.reset()
 	if failures.is_empty():

@@ -59,6 +59,16 @@ func run_tests() -> void:
 	check(not ResourceLoader.exists("res://scenes/pickups/ArtifactPickup.tscn"), "no Artifact ground pickup is created")
 
 	if player != null and pickup != null:
+		# Ce bloc teste le ramassage au sol. Les perles lâchées par les ennemis abattus
+		# relanceraient l'indicateur en plein test : on les neutralise ici.
+		player.pearls_per_kill = 0
+		player.bonus_pearl_chance = 0.0
+		# Une seule perle doit rester au sol : sinon le déplacement du joueur en attire
+		# une seconde et l'indicateur se relance au milieu du test d'effacement.
+		for other in pickups:
+			if other != pickup:
+				(other as Node).queue_free()
+		await process_frame
 		player.global_position = pickup.global_position + Vector2(pickup.attraction_radius * 0.75, 0.0)
 		var distance_before_attraction := pickup.global_position.distance_to(player.global_position)
 		pickup._physics_process(0.1)
@@ -79,7 +89,14 @@ func run_tests() -> void:
 		check(indicator.pearl_row.visible and not indicator.artifact_row.visible, "Pearl loot appears independently from Artifact loot")
 		check(indicator.count_label.text == "1", "Pearl count indicator displays the current total first")
 		check((indicator.find_child("PearlIcon", true, false) as TextureRect).texture != null, "Pearl count indicator displays the PNG icon after the number")
-		await create_timer(indicator.display_duration + indicator.fade_duration + 0.1).timeout
+		# Le combat est arrêté avant l'attente : chaque ennemi abattu crédite des perles,
+		# ce qui relancerait l'indicateur, et chaque coup fige brièvement le jeu,
+		# ce qui ralentirait le minuteur. On isole donc l'effacement.
+		for node in get_nodes_in_group("enemies"):
+			(node as Node).queue_free()
+		await process_frame
+		HitStop.reset()
+		await create_timer(indicator.display_duration + indicator.fade_duration + 0.2, true, false, true).timeout
 		check(not indicator.notification.visible, "Pearl count indicator disappears automatically")
 
 	room.queue_free()

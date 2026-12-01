@@ -6,6 +6,7 @@ signal defeated
 
 const IMPACT_BURST_SCENE := preload("res://scenes/effects/ImpactBurst.tscn")
 const SHEARED_REMAINS_SCENE := preload("res://scenes/effects/ShearedRemains.tscn")
+const LAUNCHED_REMAINS_SCENE := preload("res://scenes/effects/LaunchedRemains.tscn")
 
 @export_range(0.0, 500.0, 1.0) var move_speed: float = 110.0
 @export_range(1, 10, 1) var contact_damage: int = 1
@@ -23,9 +24,14 @@ const SHEARED_REMAINS_SCENE := preload("res://scenes/effects/ShearedRemains.tscn
 ## Écrasement du visuel à l'impact (le collider n'est jamais touché).
 @export_range(0.0, 0.8, 0.05) var hit_squash: float = 0.3
 @export_range(0.05, 0.6, 0.01) var hit_squash_duration: float = 0.18
-## Part des mises à mort où l'ennemi est tranché en deux et projeté dans le décor.
-## Rare par choix : c'est la récompense qui doit rester remarquable.
-@export_range(0.0, 1.0, 0.01) var shear_chance: float = 0.18
+## Part des mises à mort où l'ennemi est tranché en deux.
+@export_range(0.0, 1.0, 0.01) var shear_chance: float = 0.14
+## Part des mises à mort où l'ennemi part entier dans le décor.
+## Les deux tirages se partagent la même plage : ils ne peuvent pas survenir ensemble.
+@export_range(0.0, 1.0, 0.01) var launch_chance: float = 0.16
+## Surgissement : l'ennemi sort du sol avant d'être actif. Pendant ce temps il ne bouge pas,
+## ne blesse pas et ne peut pas être frappé : le joueur a le temps de le voir arriver.
+@export_range(0.0, 1.5, 0.05) var emergence_duration: float = 0.45
 @export_range(0.1, 1.0, 0.05) var dash_time_scale: float = 0.5
 @export_range(0.1, 1.0, 0.05) var super_charge_time_scale: float = 0.35
 @export var artifact_reward_id: StringName = &"artifact_placeholder"
@@ -48,6 +54,7 @@ var _visual_base_scales: Array[Vector2] = []
 var _last_hit_direction := Vector2.RIGHT
 ## Lu par le joueur juste après le coup fatal, pour renforcer secousse et arrêt sur image.
 var last_death_was_brutal := false
+var _emergence_time_remaining := 0.0
 
 
 func _ready() -> void:
@@ -65,6 +72,13 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _emergence_time_remaining > 0.0:
+		_emergence_time_remaining = maxf(_emergence_time_remaining - delta, 0.0)
+		_apply_emergence(_emergence_time_remaining / maxf(emergence_duration, 0.001))
+		if _emergence_time_remaining > 0.0:
+			velocity = Vector2.ZERO
+			return
+		set_deferred(&"process_mode", Node.PROCESS_MODE_INHERIT)
 	var scaled_delta := delta * get_effective_time_scale()
 	_contact_damage_time_remaining = maxf(_contact_damage_time_remaining - scaled_delta, 0.0)
 	_stun_time_remaining = maxf(_stun_time_remaining - scaled_delta, 0.0)
@@ -129,6 +143,30 @@ func set_hit_direction(direction: Vector2) -> void:
 		_last_hit_direction = direction.normalized()
 
 
+## Fait surgir l'ennemi du sol : il s'écrase au ras du sol puis se déplie.
+func begin_emergence() -> void:
+	if emergence_duration <= 0.0:
+		return
+	_emergence_time_remaining = emergence_duration
+	_apply_emergence(1.0)
+
+
+func is_emerging() -> bool:
+	return _emergence_time_remaining > 0.0
+
+
+func _apply_emergence(ratio: float) -> void:
+	var grown := 1.0 - clampf(ratio, 0.0, 1.0)
+	for index in _visuals.size():
+		var base: Vector2 = _visual_base_scales[index]
+		_visuals[index].scale = Vector2(base.x * lerpf(1.35, 1.0, grown), base.y * lerpf(0.05, 1.0, grown))
+	var tint := _base_modulate
+	tint.a = _base_modulate.a * lerpf(0.35, 1.0, grown)
+	modulate = tint
+	if damage_area != null:
+		damage_area.monitoring = grown >= 1.0
+
+
 func is_flashing() -> bool:
 	return _flash_time_remaining > 0.0
 
@@ -146,6 +184,17 @@ func spawn_impact_burst(power: float) -> void:
 	# La position se pose une fois le nœud dans l'arbre : avant, `global_position` n'a pas de repère.
 	burst.global_position = global_position
 	burst.setup(_last_hit_direction, power, int(global_position.x) * 7919 + int(global_position.y))
+
+
+## La silhouette entière, projetée loin dans l'axe du coup.
+func spawn_launched_remains() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var remains := LAUNCHED_REMAINS_SCENE.instantiate() as LaunchedRemains
+	parent.add_child(remains)
+	remains.global_position = global_position
+	remains.setup(self, _last_hit_direction, 1.0)
 
 
 ## Deux moitiés de la silhouette, projetées de part et d'autre du coup.
@@ -182,13 +231,20 @@ func take_damage(amount: int) -> bool:
 	if amount <= 0 or current_health <= 0:
 		return false
 
+	if is_emerging():
+		return false
 	current_health = maxi(current_health - amount, 0)
 	health_changed.emit(current_health, max_health)
 	if current_health == 0:
-		last_death_was_brutal = randf() < shear_chance
+		var roll := randf()
+		var sheared := roll < shear_chance
+		var launched := not sheared and roll < shear_chance + launch_chance
+		last_death_was_brutal = sheared or launched
 		spawn_impact_burst(3.0 if last_death_was_brutal else 2.0)
-		if last_death_was_brutal:
+		if sheared:
 			spawn_sheared_remains()
+		elif launched:
+			spawn_launched_remains()
 		defeated.emit()
 		queue_free()
 	else:

@@ -77,7 +77,7 @@ func run_tests() -> void:
 
 	hud.log_button.pressed.emit()
 	check(room.log_placeholder_requests == 1 and expedition_log.dimmer.visible, "JOURNAL opens the expedition log")
-	check(paused and "0/3" in expedition_log.content_label.text, "the current objective follows zone progress")
+	check(paused and "0/6" in expedition_log.content_label.text, "the current objective follows zone progress")
 	check(
 		expedition_log.log_panel.size == Vector2(340.0, 340.0)
 		and not expedition_log.content_label.scroll_active,

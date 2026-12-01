@@ -37,8 +37,8 @@ func run_tests() -> void:
 	if player != null:
 		check(player.physics_interpolation_mode == Node.PHYSICS_INTERPOLATION_MODE_ON, "the player explicitly uses physics interpolation")
 		check(player.camera_shake.process_callback == Camera2D.CAMERA2D_PROCESS_PHYSICS, "the camera follows the same clock as player movement")
-		check(player.camera_shake.get_world_zoom_for_size(Vector2(960, 540)) == Vector2(0.8, 0.8), "desktop pulls the camera back from the authored scale")
-		check(player.camera_shake.get_world_zoom_for_size(Vector2(540, 960)) == Vector2(1.1, 1.1), "mobile enlarges only the world camera, and less than before")
+		check(player.camera_shake.get_world_zoom_for_size(Vector2(960, 540)) == Vector2(0.6, 0.6), "desktop pulls the camera back from the authored scale")
+		check(player.camera_shake.get_world_zoom_for_size(Vector2(540, 960)) == Vector2(0.85, 0.85), "mobile enlarges only the world camera, and less than before")
 		await test_acceleration(player)
 		await wait_for_dash_cooldown(player)
 		await test_dash_feedback_and_cooldown(player)

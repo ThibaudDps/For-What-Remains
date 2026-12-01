@@ -8,8 +8,11 @@ signal died
 
 ## Vitesse de course, atteinte avec Maj au clavier ou en poussant le joystick à fond.
 @export_range(0.0, 1000.0, 1.0) var move_speed: float = 240.0
-## Vitesse de marche : l'allure par défaut, posée, d'où part toute accélération.
-@export_range(0.0, 1000.0, 1.0) var walk_speed: float = 132.0
+## Vitesse de marche : l'allure posée du Village, d'où part toute accélération.
+@export_range(0.0, 1000.0, 1.0) var walk_speed: float = 158.0
+## En expédition le personnage court toujours : on n'y flâne pas, on y charge.
+## La marche reste réservée au Village.
+var always_run := false
 ## Au toucher, pousser le joystick au-delà de ce seuil déclenche la course.
 @export_range(0.3, 1.0, 0.05) var touch_run_threshold: float = 0.82
 ## Accélération au démarrage, plus basse : le personnage se met en marche, il ne jaillit pas.
@@ -35,11 +38,19 @@ signal died
 @export_range(0.0, 1.0, 0.01) var attack_stun_duration: float = 0.1
 @export_range(0.01, 1.0, 0.01) var attack_duration: float = 0.12
 @export_range(0.1, 2.0, 0.05) var attack_cooldown: float = 0.35
-## Enchaînement à trois temps : taille, revers, estoc. Le troisième coup change de nature.
+## La nature de chaque coup est tirée au sort : aucun enchaînement fixe, donc aucun rythme
+## mécanique qui s'installe. Part des coups qui partent en estoc plutôt qu'en taille.
+## Perles lâchées par un ennemi abattu, créditées aussitôt : pas de ramassage à faire,
+## le butin suit le combat au lieu de l'interrompre.
+@export_range(0, 10) var pearls_per_kill: int = 1
+## Part des ennemis qui en lâchent une de plus.
+@export_range(0.0, 1.0, 0.05) var bonus_pearl_chance: float = 0.3
+@export_range(0.0, 1.0, 0.05) var pierce_chance: float = 0.35
+## Nombre maximal de coups identiques d'affilée. Le tirage est corrigé au-delà,
+## sinon le hasard produit lui-même des séries répétitives.
+@export_range(1, 5) var max_same_form_streak: int = 2
 ## Allonge du coup d'estoc par rapport à la portée de base.
 @export_range(1.0, 2.0, 0.05) var pierce_range_multiplier: float = 1.25
-## Au-delà de ce délai sans frapper, l'enchaînement repart du premier temps.
-@export_range(0.2, 3.0, 0.05) var combo_reset_delay: float = 0.8
 @export_range(1, 10, 1) var max_super_charge: int = 5
 @export_range(1, 20, 1) var super_damage: int = 3
 @export_range(40.0, 400.0, 5.0) var super_radius: float = 180.0
@@ -96,8 +107,11 @@ var _kickback_visuals: Array[Node2D] = []
 var _kickback_base_positions: Array[Vector2] = []
 var _movement_is_touch := false
 var _startup_time_remaining := 0.0
-var _combo_index := 0
-var _combo_time_remaining := 0.0
+## Le coup tiré est mémorisé jusqu'à ce qu'il parte : la portée de ciblage et le geste
+## doivent parler du même coup, sinon on viserait avec une allonge qu'on n'utilise pas.
+var _pending_form := -1
+var _last_form := -1
+var _same_form_streak := 0
 var _had_movement_intent := false
 var _touch_movement_intent := Vector2.ZERO
 var _touch_super_pressed := false
@@ -133,9 +147,6 @@ func _physics_process(delta: float) -> void:
 	_invincibility_time_remaining = maxf(_invincibility_time_remaining - delta, 0.0)
 	_attack_time_remaining = maxf(_attack_time_remaining - delta, 0.0)
 	_attack_cooldown_remaining = maxf(_attack_cooldown_remaining - delta, 0.0)
-	_combo_time_remaining = maxf(_combo_time_remaining - delta, 0.0)
-	if _combo_time_remaining <= 0.0:
-		_combo_index = 0
 	update_super_attack(delta)
 
 	if was_dashing and not is_dashing():
@@ -206,6 +217,8 @@ func is_starting_to_move() -> bool:
 ## Marche par défaut. On court avec Maj au clavier, ou en poussant le joystick à fond :
 ## au doigt, l'amplitude du geste décide de l'allure.
 func wants_to_run() -> bool:
+	if always_run:
+		return true
 	if _movement_is_touch:
 		return _touch_movement_intent.length() > touch_run_threshold
 	return Input.is_action_pressed("sprint")
@@ -399,9 +412,32 @@ func try_auto_attack() -> void:
 		start_attack(nearest_enemy)
 
 
-## Nature du prochain coup. Les deux premiers temps tranchent, le troisième perce.
+## Nature du prochain coup, tirée au sort puis conservée jusqu'à ce qu'il parte.
 func get_next_attack_form() -> AttackSlashVisual.Form:
-	return AttackSlashVisual.Form.PIERCE if _combo_index == 2 else AttackSlashVisual.Form.SLASH
+	if _pending_form < 0:
+		_pending_form = _draw_attack_form()
+	return _pending_form as AttackSlashVisual.Form
+
+
+func _draw_attack_form() -> int:
+	var form := (
+		AttackSlashVisual.Form.PIERCE
+		if randf() < pierce_chance
+		else AttackSlashVisual.Form.SLASH
+	)
+	if form == _last_form and _same_form_streak >= max_same_form_streak:
+		form = (
+			AttackSlashVisual.Form.SLASH
+			if form == AttackSlashVisual.Form.PIERCE
+			else AttackSlashVisual.Form.PIERCE
+		)
+	return form
+
+
+func _consume_attack_form(form: int) -> void:
+	_same_form_streak = _same_form_streak + 1 if form == _last_form else 1
+	_last_form = form
+	_pending_form = -1
 
 
 ## L'estoc va chercher plus loin : la portée doit suivre le geste, sinon le coup
@@ -441,8 +477,7 @@ func start_attack(target: EnemyBasic = null, requested_direction := Vector2.ZERO
 
 	_attack_time_remaining = attack_duration
 	_attack_cooldown_remaining = attack_cooldown
-	_combo_index = (_combo_index + 1) % 3
-	_combo_time_remaining = combo_reset_delay
+	_consume_attack_form(form)
 	attack_visual.position = attack_direction * (reach * 0.55)
 	attack_visual.rotation = attack_direction.angle()
 	last_attack_had_critical_recoil = randf() < critical_recoil_chance
@@ -531,6 +566,9 @@ func damage_enemy(enemy: EnemyBasic, damage: int, hit_direction := Vector2.ZERO,
 	if damaged and enemy.current_health == 0:
 		expedition_state.register_enemy_defeat()
 		add_super_charge(1)
+		var dropped := pearls_per_kill + (1 if randf() < bonus_pearl_chance else 0)
+		if dropped > 0:
+			collect_memory_pearls(dropped)
 		var current_strate := expedition_state.get_current_zone_request().strate
 		artifact_rewards.try_grant_artifact(enemy.artifact_reward_id, -1.0, current_strate)
 	return damaged

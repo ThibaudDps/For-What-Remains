@@ -15,11 +15,17 @@ extends Node2D
 @onready var runtime_objects: Node2D = $RuntimeObjects
 
 const TILE_SOURCE_ID := 0
+## Le sol pioche dans deux rangées de l'atlas : la première, presque unie, et la seconde,
+## plus marquée. Avec une seule rangée quasi blanche, le sol n'a aucune matière.
 const GROUND_TILES: Array[Vector2i] = [
 	Vector2i(0, 0),
 	Vector2i(1, 0),
 	Vector2i(2, 0),
 	Vector2i(3, 0),
+	Vector2i(0, 1),
+	Vector2i(1, 1),
+	Vector2i(2, 1),
+	Vector2i(3, 1),
 ]
 const DECOR_TILES: Array[Vector2i] = [
 	Vector2i(0, 1),
@@ -28,22 +34,43 @@ const DECOR_TILES: Array[Vector2i] = [
 	Vector2i(3, 1),
 ]
 
+## Les ennemis n'apparaissent pas tous au chargement : la zone se peuple au fil de la
+## progression, par petites vagues qui surgissent du sol. On entre dans un lieu calme
+## qui se referme sur soi, au lieu d'un tableau posé d'avance.
+@export_range(0, 12) var initial_enemy_wave := 3
+@export_range(0, 6) var enemies_per_wave := 2
+@export_range(0.2, 10.0, 0.1) var enemy_wave_interval := 2.4
+## Délai avant la première vague différée.
+@export_range(0.0, 10.0, 0.1) var first_wave_delay := 1.8
+
+## Teinte du sol. Les dalles de l'atlas sont presque blanc pur : à pleine valeur, le sol
+## éblouit et, surtout, le tramage n'a aucune nuance où s'exprimer. En le ramenant vers
+## un gris moyen, le motif devient visible et les silhouettes ressortent.
+@export_range(0.2, 1.0, 0.01) var ground_tint := 0.72
+
 var current_plan: ZonePlan
+var _pending_enemy_spawns: Array[Dictionary] = []
+var _next_wave_time_remaining := 0.0
 
 
 func render_zone(plan: ZonePlan) -> void:
 	clear_zone()
 	current_plan = plan
+	ground_layer.modulate = Color(ground_tint, ground_tint, ground_tint)
 	_update_boundary(plan.bounds)
 	_set_boundary_enabled(true)
 	for tile in plan.tiles:
 		_render_tile(tile)
 	for spawn in plan.spawns:
 		_render_spawn(spawn)
+	_release_enemy_wave(initial_enemy_wave)
+	_next_wave_time_remaining = first_wave_delay
 
 
 func clear_zone() -> void:
 	current_plan = null
+	_pending_enemy_spawns.clear()
+	_next_wave_time_remaining = 0.0
 	ground_layer.clear()
 	_set_boundary_enabled(false)
 	for child in runtime_objects.get_children():
@@ -56,14 +83,51 @@ func _render_tile(tile: Dictionary) -> void:
 	ground_layer.set_cell(tile.cell, TILE_SOURCE_ID, atlas_coordinates)
 
 
+func _process(delta: float) -> void:
+	if _pending_enemy_spawns.is_empty():
+		return
+	_next_wave_time_remaining -= delta
+	if _next_wave_time_remaining > 0.0:
+		return
+	_next_wave_time_remaining = enemy_wave_interval
+	_release_enemy_wave(enemies_per_wave)
+
+
+## Fait surgir les `count` prochains ennemis en attente.
+func _release_enemy_wave(count: int) -> void:
+	for index in count:
+		if _pending_enemy_spawns.is_empty():
+			return
+		var spawn: Dictionary = _pending_enemy_spawns.pop_front()
+		_spawn_pending_enemy(spawn)
+
+
+func _spawn_pending_enemy(spawn: Dictionary, emerge := true) -> void:
+	match spawn.kind:
+		ZonePlan.SpawnKind.ENEMY_TANK:
+			_spawn_enemy(tank_enemy_scene, spawn, emerge)
+		ZonePlan.SpawnKind.ENEMY_RANGED:
+			_spawn_enemy(ranged_enemy_scene, spawn, emerge)
+		_:
+			_spawn_enemy(enemy_scene, spawn, emerge)
+
+
+## Nombre d'ennemis qui n'ont pas encore surgi.
+func get_pending_enemy_count() -> int:
+	return _pending_enemy_spawns.size()
+
+
+## Fait surgir d'un coup tout ce qui reste, sans animation d'émergence.
+## Utile pour les tests et pour forcer un affrontement complet.
+func release_all_pending_enemies() -> void:
+	while not _pending_enemy_spawns.is_empty():
+		_spawn_pending_enemy(_pending_enemy_spawns.pop_front(), false)
+
+
 func _render_spawn(spawn: Dictionary) -> void:
 	match spawn.kind:
-		ZonePlan.SpawnKind.ENEMY:
-			_spawn_enemy(enemy_scene, spawn)
-		ZonePlan.SpawnKind.ENEMY_TANK:
-			_spawn_enemy(tank_enemy_scene, spawn)
-		ZonePlan.SpawnKind.ENEMY_RANGED:
-			_spawn_enemy(ranged_enemy_scene, spawn)
+		ZonePlan.SpawnKind.ENEMY, ZonePlan.SpawnKind.ENEMY_TANK, ZonePlan.SpawnKind.ENEMY_RANGED:
+			_pending_enemy_spawns.append(spawn)
 		ZonePlan.SpawnKind.MEMORY_PEARL:
 			var pickup := memory_pearl_scene.instantiate() as MemoryPearlPickup
 			pickup.position = spawn.position
@@ -77,7 +141,7 @@ func _render_spawn(spawn: Dictionary) -> void:
 			runtime_objects.add_child(marker)
 
 
-func _spawn_enemy(scene: PackedScene, spawn: Dictionary) -> void:
+func _spawn_enemy(scene: PackedScene, spawn: Dictionary, emerge := true) -> void:
 	if scene == null:
 		push_error("Missing enemy scene for generated spawn")
 		return
@@ -85,6 +149,8 @@ func _spawn_enemy(scene: PackedScene, spawn: Dictionary) -> void:
 	enemy.max_health = spawn.health
 	enemy.position = spawn.position
 	runtime_objects.add_child(enemy)
+	if emerge:
+		enemy.begin_emergence()
 
 
 func _update_boundary(bounds: Rect2) -> void:

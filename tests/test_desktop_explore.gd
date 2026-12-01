@@ -72,6 +72,32 @@ func run_tests() -> void:
 	await process_frame
 	check(hud.current_context == ExpeditionHud.Context.EXPLORATION, "on peut repartir en expédition")
 
+	# --- Départ au contact du mur du Village ---
+	room.enter_hub(true)
+	await physics_frame
+	await process_frame
+	check(hud.current_context == ExpeditionHud.Context.HUB, "retour au Village pour tester le mur")
+	check(room.wall_departure_enabled, "le départ au mur est actif")
+	check(not choice.dimmer.visible, "aucune modale avant d'atteindre le mur")
+
+	# Un dash dans le mur ne doit rien déclencher : seul un appui tenu compte.
+	room._wall_departure_time_remaining = 0.0
+	room.player.global_position = Vector2(0.0, -150.0)
+	room.player.set_touch_movement_intent(Vector2.UP)
+	await physics_frame
+	await physics_frame
+	await physics_frame
+	check(not choice.dimmer.visible, "effleurer le mur ne suffit pas à ouvrir la modale")
+
+	# Appui maintenu : la modale s'ouvre.
+	var pressed_frames := 0
+	while not choice.dimmer.visible and pressed_frames < 120:
+		room.player.set_touch_movement_intent(Vector2.UP)
+		await physics_frame
+		pressed_frames += 1
+	check(choice.dimmer.visible, "s'appuyer contre le mur du Village propose de partir")
+	room.player.set_touch_movement_intent(Vector2.ZERO)
+
 	if failures.is_empty():
 		print("DESKTOP EXPLORE VALIDATION PASSED")
 		quit(0)
